@@ -1,0 +1,298 @@
+- Max, 
+from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
+import time
+
+URL = "https://www.maxtitanium.com.br/produtos/aminoacidos/creatina"
+SELECTORS = {
+    "product_card": ".product-card", 
+    "name": ".product-card__title",
+    # Ajuste: '.product-card__price--best' captura o preço final,
+    # que é mais robusto que o preço de parcelamento.
+    "price": ".product-card__priceper"
+}
+
+def listar_todos_os_produtos(url):
+    all_products = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(url, timeout=60000)
+        
+        page_num = 1
+        while True:
+            print(f"\n--- Analisando a Página {page_num} ---")
+            
+            page.wait_for_selector(SELECTORS["product_card"], state='attached', timeout=15000)
+            page.evaluate("window.scrollTo(0, 1000)")
+            time.sleep(2)
+            
+            html_content = page.content()
+            soup = BeautifulSoup(html_content, 'html.parser')
+            cards_de_produto = soup.select(SELECTORS["product_card"])
+            
+            print(f"Encontrados {len(cards_de_produto)} cards de produtos.")
+            
+            for card in cards_de_produto:
+                nome_tag = card.select_one(SELECTORS["name"])
+                preco_tag = card.select_one(SELECTORS["price"])
+                if nome_tag and preco_tag:
+                    nome = nome_tag.text.strip()
+                    preco = preco_tag.text.strip()
+                    if "exemplo" not in nome.lower():
+                        product_data = f"Produto: {nome} | Preço: {preco}"
+                        print(product_data)
+                        all_products.append(product_data)
+            
+            # --- LÓGICA DE PAGINAÇÃO CORRIGIDA ---
+            # Em vez de procurar por um botão "next", vamos procurar
+            # pelo link que contém o número da PRÓXIMA página.
+            
+            proxima_pagina = page_num + 1
+            # O seletor do Playwright `a:text-is("{proxima_pagina}")` procura um link <a>
+            # cujo texto seja exatamente o número da próxima página.
+            next_button = page.locator(f'a:text-is("{proxima_pagina}")')
+            
+            if next_button.count() > 0:
+                print(f"Indo para a página {proxima_pagina}...")
+                next_button.click()
+                page.wait_for_load_state('networkidle') # Espera a página carregar
+                page_num += 1
+            else:
+                print("Não há mais páginas numeradas. Finalizando a extração.")
+                break # Sai do loop
+
+        browser.close()
+    
+    print(f"\n--- Extração Concluída ---")
+    print(f"Total de {len(all_products)} produtos encontrados em {page_num} páginas.")
+    return all_products
+
+if __name__ == "__main__":
+    listar_todos_os_produtos(URL)
+
+-------------------------------------------
+
+- Growth
+
+from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
+import time
+
+URL = "https://www.gsuplementos.com.br/whey-protein/"
+SELECTORS = {
+    "product_card": ".cardprod", 
+    "name": ".cardprod-nomeProduto-t1",
+    "price": ".cardprod-valor" 
+}
+
+def listar_todos_os_produtos(url):
+    all_products = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(url, timeout=60000)
+        
+        page_num = 1
+        while True:
+            print(f"\n--- Analisando a Página {page_num} ---")
+            
+            page.wait_for_selector(SELECTORS["product_card"], state='attached', timeout=15000)
+            page.evaluate("window.scrollTo(0, 1000)")
+            time.sleep(2)
+            
+            html_content = page.content()
+            soup = BeautifulSoup(html_content, 'html.parser')
+            cards_de_produto = soup.select(SELECTORS["product_card"])
+            
+            print(f"Encontrados {len(cards_de_produto)} cards de produtos.")
+            
+            for card in cards_de_produto:
+                nome_tag = card.select_one(SELECTORS["name"])
+                preco_tag = card.select_one(SELECTORS["price"])
+                if nome_tag and preco_tag:
+                    nome = nome_tag.text.strip()
+                    preco = preco_tag.text.strip()
+                    if "exemplo" not in nome.lower():
+                        product_data = f"Produto: {nome} | Preço: {preco}"
+                        print(product_data)
+                        all_products.append(product_data)
+            
+            # --- LÓGICA DE PAGINAÇÃO CORRIGIDA ---
+            # Em vez de procurar por um botão "next", vamos procurar
+            # pelo link que contém o número da PRÓXIMA página.
+            
+            proxima_pagina = page_num + 1
+            # O seletor do Playwright `a:text-is("{proxima_pagina}")` procura um link <a>
+            # cujo texto seja exatamente o número da próxima página.
+            next_button = page.locator(f'a:text-is("{proxima_pagina}")')
+            
+            if next_button.count() > 0:
+                print(f"Indo para a página {proxima_pagina}...")
+                next_button.click()
+                page.wait_for_load_state('networkidle') # Espera a página carregar
+                page_num += 1
+            else:
+                print("Não há mais páginas numeradas. Finalizando a extração.")
+                break # Sai do loop
+
+        browser.close()
+    
+    print(f"\n--- Extração Concluída ---")
+    print(f"Total de {len(all_products)} produtos encontrados em {page_num} páginas.")
+    return all_products
+
+if __name__ == "__main__":
+    listar_todos_os_produtos(URL)
+
+-------------------------------------------------
+
+Darklab
+
+from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
+import time
+
+URL = "https://darklabsuplementos.com.br/collections/whey-protein"
+SELECTORS = {
+    "product_card": "li.grid__item", 
+    "name": ".full-unstyled-link",
+    "price": ".price-item--last" 
+}
+
+def listar_todos_os_produtos(url):
+    all_products = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(url, timeout=60000)
+        
+        page_num = 1
+        while True:
+            print(f"\n--- Analisando a Página {page_num} ---")
+            
+            page.wait_for_selector(SELECTORS["product_card"], state='attached', timeout=15000)
+            page.evaluate("window.scrollTo(0, 1000)")
+            time.sleep(2)
+            
+            html_content = page.content()
+            soup = BeautifulSoup(html_content, 'html.parser')
+            cards_de_produto = soup.select(SELECTORS["product_card"])
+            
+            print(f"Encontrados {len(cards_de_produto)} cards de produtos.")
+            
+            for card in cards_de_produto:
+                nome_tag = card.select_one(SELECTORS["name"])
+                preco_tag = card.select_one(SELECTORS["price"])
+                if nome_tag and preco_tag:
+                    nome = nome_tag.text.strip()
+                    preco = preco_tag.text.strip()
+                    if "exemplo" not in nome.lower():
+                        product_data = f"Produto: {nome} | Preço: {preco}"
+                        print(product_data)
+                        all_products.append(product_data)
+            
+            # --- LÓGICA DE PAGINAÇÃO CORRIGIDA ---
+            # Em vez de procurar por um botão "next", vamos procurar
+            # pelo link que contém o número da PRÓXIMA página.
+            
+            proxima_pagina = page_num + 1
+            # O seletor do Playwright `a:text-is("{proxima_pagina}")` procura um link <a>
+            # cujo texto seja exatamente o número da próxima página.
+            next_button = page.locator(f'a:text-is("{proxima_pagina}")')
+            
+            if next_button.count() > 0:
+                print(f"Indo para a página {proxima_pagina}...")
+                next_button.click()
+                page.wait_for_load_state('networkidle') # Espera a página carregar
+                page_num += 1
+            else:
+                print("Não há mais páginas numeradas. Finalizando a extração.")
+                break # Sai do loop
+
+        browser.close()
+    
+    print(f"\n--- Extração Concluída ---")
+    print(f"Total de {len(all_products)} produtos encontrados em {page_num} páginas.")
+    return all_products
+
+if __name__ == "__main__":
+    listar_todos_os_produtos(URL)
+
+-----------------------------------
+
+integral medica
+
+from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
+import time
+
+URL = "https://www.integralmedica.com.br/aminoacidos/creatina"
+SELECTORS = {
+    "product_card": ".vtex-product-summary-2-x-containerNormal", 
+    "name": ".vtex-product-summary-2-x-productBrand",
+    "price": ".vtex-product-price-1-x-sellingPriceValue" 
+}
+
+def listar_todos_os_produtos(url):
+    all_products = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(url, timeout=60000)
+        
+        page_num = 1
+        while True:
+            print(f"\n--- Analisando a Página {page_num} ---")
+            
+            page.wait_for_selector(SELECTORS["product_card"], state='attached', timeout=15000)
+            page.evaluate("window.scrollTo(0, 1000)")
+            time.sleep(2)
+            
+            html_content = page.content()
+            soup = BeautifulSoup(html_content, 'html.parser')
+            cards_de_produto = soup.select(SELECTORS["product_card"])
+            
+            print(f"Encontrados {len(cards_de_produto)} cards de produtos.")
+            
+            for card in cards_de_produto:
+                nome_tag = card.select_one(SELECTORS["name"])
+                preco_tag = card.select_one(SELECTORS["price"])
+                if nome_tag and preco_tag:
+                    nome = nome_tag.text.strip()
+                    preco = preco_tag.text.strip()
+                    if "exemplo" not in nome.lower():
+                        product_data = f"Produto: {nome} | Preço: {preco}"
+                        print(product_data)
+                        all_products.append(product_data)
+            
+            # --- LÓGICA DE PAGINAÇÃO CORRIGIDA ---
+            # Em vez de procurar por um botão "next", vamos procurar
+            # pelo link que contém o número da PRÓXIMA página.
+            
+            proxima_pagina = page_num + 1
+            # O seletor do Playwright `a:text-is("{proxima_pagina}")` procura um link <a>
+            # cujo texto seja exatamente o número da próxima página.
+            next_button = page.locator(f'a:text-is("{proxima_pagina}")')
+            
+            if next_button.count() > 0:
+                print(f"Indo para a página {proxima_pagina}...")
+                next_button.click()
+                page.wait_for_load_state('networkidle') # Espera a página carregar
+                page_num += 1
+            else:
+                print("Não há mais páginas numeradas. Finalizando a extração.")
+                break # Sai do loop
+
+        browser.close()
+    
+    print(f"\n--- Extração Concluída ---")
+    print(f"Total de {len(all_products)} produtos encontrados em {page_num} páginas.")
+    return all_products
+
+if __name__ == "__main__":
+    listar_todos_os_produtos(URL)
