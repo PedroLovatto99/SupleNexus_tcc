@@ -2,6 +2,7 @@ Max Titanium:
 - "product_card": ".product-card", 
 - "name": ".product-card__title",
 - "price": ".product-card__priceper"
+- "image": "img.product-card__img"
 
 Growth
 - "product_card": ".cardprod", 
