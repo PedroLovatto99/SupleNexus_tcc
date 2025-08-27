@@ -8,6 +8,7 @@ Growth
 - "product_card": ".cardprod", 
 - "name": ".cardprod-nomeProduto-t1",
 - "price": ".cardprod-valor" 
+- "image": "img[data-v-2c05bcdd]"
 
 Dark Lab:
 - "product_card": "li.grid__item", 

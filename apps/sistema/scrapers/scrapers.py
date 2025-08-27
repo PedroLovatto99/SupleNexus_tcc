@@ -82,3 +82,17 @@ def search_max_titanium(query):
 
     dados_coletados = playwright_soup_scraping(url, SELECTORS)
     return dados_coletados
+
+
+def search_growth(query):
+
+    print("Iniciando scraping na Growth...")
+    url_template = "https://www.gsuplementos.com.br/busca?busca={query}"
+    url = url_template.format(query=query)
+
+    SELECTORS = {
+        "product_card": ".cardprod", 
+        "name": ".cardprod-nomeProduto-t1",
+        "price": ".cardprod-valor" ,
+        "image": "img[data-v-2c05bcdd]"
+    }

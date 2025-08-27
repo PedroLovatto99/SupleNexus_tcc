@@ -1,6 +1,6 @@
-# from django.urls import path
-# from .views import buscar_dados_max
+from django.urls import path
+from .views import teste_template
 
-# urlpatterns = [
-#     path("pesquisa-max/", buscar_dados_max, name="metasearch_max"),
-# ]
+urlpatterns = [
+    path("teste/", teste_template, name="metasearch_max"),
+]

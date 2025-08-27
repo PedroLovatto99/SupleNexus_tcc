@@ -1,6 +1,8 @@
-
 from ..models import Site, ProductResult
 from .scrapers import search_max_titanium
+from firebase_admin import firestore
+from uuid import uuid4
+from firebase_admin.exceptions import FirebaseError
 
 CATEGORIAS_DE_BUSCA = [
     "creatina",
@@ -9,13 +11,12 @@ CATEGORIAS_DE_BUSCA = [
     "pre treino",
 ]
 
-# 2. Dicionário que mapeia a chave do site para a sua função de scraper
 SCRAPER_FUNCTIONS = {
     'maxtitanium': search_max_titanium,
     # Adicione outros aqui
 }
 
-def salvar_dados_no_banco(dados_coletados, scraper_key, query):
+def salvar_dados_no_banco_local(dados_coletados, scraper_key, query):
     try:
         site_obj = Site.objects.get(scraper_key=scraper_key)
         
@@ -31,6 +32,9 @@ def salvar_dados_no_banco(dados_coletados, scraper_key, query):
             )
             count += 1
         print(f"Sucesso! {count} produtos de '{scraper_key}' salvos no banco de dados.")
+
+        salvar_no_firebase(dados_coletados)
+        
 
     except Site.DoesNotExist:
         print(f"ERRO: Site com a chave '{scraper_key}' não encontrado no banco. Não foi possível salvar.")
@@ -48,10 +52,26 @@ def processo_sites(scraper_key):
         dados = search_function(categoria)
         
         if dados:
-            salvar_dados_no_banco(dados, scraper_key, categoria)
+            salvar_dados_no_banco_local(dados, scraper_key, categoria)
 
 
 
-def rodar_processos():
+# aqui que iria as annotations do celery 
+def rodar_processos_max():
     processo_sites('maxtitanium')
+
+# aqui tem q colocar os processos dos outros sites
+
+
+def salvar_no_firebase(dados_locais):
+
+    try:
+        
+        db = firestore.client()
+        db.collection("suplementos").document(str(uuid4())).create(dados_locais)
+    
+    except FirebaseError as fe:
+        print(f"Ocorreu um erro: {fe}")
+        
+
 
