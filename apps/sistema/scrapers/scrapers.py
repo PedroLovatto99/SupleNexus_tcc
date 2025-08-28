@@ -96,3 +96,41 @@ def search_growth(query):
         "price": ".cardprod-valor" ,
         "image": "img[data-v-2c05bcdd]"
     }
+
+    dados_coletados = playwright_soup_scraping(url, SELECTORS)
+    return dados_coletados
+
+
+def search_darklab(query):
+
+    print("Iniciando scraping na dark lab...")
+    url_template = "https://darklabsuplementos.com.br/search?q={query}"
+    url = url_template.format(query=query)
+
+    SELECTORS = {
+        "product_card": "li.grid__item", 
+        "name": ".full-unstyled-link",
+        "price": ".price-item--sale",
+        "image": ".card__media img"
+    }
+
+    dados_coletados = playwright_soup_scraping(url, SELECTORS)
+    return dados_coletados
+
+
+def search_integralmedica(query):
+
+    print("Iniciando scraping na integralmédica...")
+    url_template = "https://www.integralmedica.com.br/{query}?_q={query}"
+    url = url_template.format(query)
+
+    SELECTORS = {
+        "product_card": ".vtex-product-summary-2-x-containerNormal", 
+        "name": ".vtex-product-summary-2-x-productBrand",
+        "price": ".vtex-product-price-1-x-sellingPriceValue",
+        "image": "img.vtex-product-summary-2-x-image"
+    }
+
+    dados_coletados = playwright_soup_scraping(url, SELECTORS)
+    return dados_coletados
+    

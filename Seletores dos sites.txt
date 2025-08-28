@@ -14,8 +14,10 @@ Dark Lab:
 - "product_card": "li.grid__item", 
 - "name": ".full-unstyled-link",
 - "price": ".price-item--sale"
+- "image": ".card__media img"
 
 integralmedica
 - "product_card": ".vtex-product-summary-2-x-containerNormal", 
 - "name": ".vtex-product-summary-2-x-productBrand",
 - "price": ".vtex-product-price-1-x-sellingPriceValue" 
+- "image": "img.vtex-product-summary-2-x-image"
