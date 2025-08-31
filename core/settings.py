@@ -2,6 +2,7 @@
 from pathlib import Path
 from firebase_admin import credentials
 import firebase_admin
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,7 +30,9 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     'apps.sistema',
-    'apps.inteligencia_artificial'
+    'apps.inteligencia_artificial',
+    'django_celery_results',
+    'django_celery_beat',
 ]
 
 MIDDLEWARE = [
@@ -72,6 +75,27 @@ DATABASES = {
     }
 }
 
+CELERY_BEAT_SCHEDULE = {
+    'processo_max': {
+        'task': 'apps.sistema.tasks.rodar_processo_max',
+        'schedule': crontab(hour=20, minute=11),
+    },
+    'processo_growth': {
+        'task': 'apps.sistema.tasks.rodar_processo_growth',
+        'schedule': crontab(hour=20, minute=15),
+    },
+
+    'processo_darklab': {
+        'task': 'apps.sistema.tasks.rodar_processo_darklab',
+        'schedule': crontab(hour=20, minute=20),
+    },
+    'processo_integralmedica': {
+        'task': 'apps.sistema.tasks.rodar_processo_integralmedica',
+        'schedule': crontab(hour=20, minute=25),
+    },
+
+}
+
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -95,9 +119,14 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = 'pt-br'
+TIME_ZONE = 'America/Sao_Paulo'
 
-TIME_ZONE = "UTC"
+CELERY_BROKER_URL = 'pyamqp://guest@localhost//'
+
+CELERY_TIMEZONE = 'America/Sao_Paulo'
+
+CELERY_RESULT_BACKEND = 'django-db'
 
 USE_I18N = True
 

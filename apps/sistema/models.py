@@ -21,7 +21,7 @@ class ProductResult(models.Model):
     fetched_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.site + " - " + self.title
+        return f"{self.site} - {self.title}"
 
     class Meta:
         ordering = ['price']

@@ -1,0 +1,17 @@
+from .scrapers.metabuscador import *
+
+@shared_task
+def rodar_processo_max():
+    processo_sites('maxtitanium')
+
+@shared_task
+def rodar_processo_growth():
+    processo_sites('growth')
+
+@shared_task
+def rodar_processo_darklab():
+    processo_sites('darklab')
+
+@shared_task
+def rodar_processo_integralmedica():
+    processo_sites('integralmedica')
