@@ -2,6 +2,12 @@ from django.shortcuts import render
 from firebase_admin import firestore
 
 
+def pagina_inicial(request):
+
+    return render(request, "html/index.html")
+
+
+
 def teste_template(request):
     db = firestore.client()
     lista_de_suplementos = []
@@ -14,4 +20,4 @@ def teste_template(request):
         
         lista_de_suplementos.append(dados_suplemento)
         
-    return render(request, "index.html", {"dados": lista_de_suplementos})
+    return render(request, "html/teste.html", {"dados": lista_de_suplementos})

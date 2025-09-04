@@ -30,10 +30,14 @@ def playwright_soup_scraping(url, selectors):
                 for card in cards_de_produto:
                     nome_tag = card.select_one(selectors.get("name"))
                     preco_tag = card.select_one(selectors.get("price"))
+                    image_tag = card.select_one(selectors.get("image"))
                     if nome_tag:
+                        imagem_url = image_tag['src'] if image_tag and image_tag.has_attr('src') else None
                         all_products.append({
                             "name": nome_tag.text.strip(),
-                            "price": preco_tag.text.strip() if preco_tag else None
+                            "price": preco_tag.text.strip() if preco_tag else None,
+                            "image_url": imagem_url
+                            
                         })
                 next_button = page.locator('.pagination-arrow--next, a.next, [aria-label="Próxima página"]')
                 if next_button.count() == 0:
@@ -47,7 +51,7 @@ def playwright_soup_scraping(url, selectors):
                 page_num += 1
     except Exception as e:
         print(f"Ocorreu um erro inesperado durante o scraping: {e}")
-    # Remova o finally!
+
     return all_products
 
 def scrapingbee_scrap():

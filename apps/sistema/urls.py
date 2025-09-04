@@ -1,6 +1,7 @@
 from django.urls import path
-from .views import teste_template
+from .views import pagina_inicial, teste_template
 
 urlpatterns = [
-    path("teste/", teste_template, name="metasearch_max"),
+    path("", pagina_inicial, name="pagina_inicial"),
+    path("teste/", teste_template, name="template_teste"),
 ]
