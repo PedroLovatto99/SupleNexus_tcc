@@ -77,10 +77,9 @@ def salvar_no_firebase(dados_coletados, scraper_key):
         db = firestore.client()
         
         for produto_data in dados_coletados:
+            nome_do_produto = produto_data.get('name', '')
             titulo_limpo = produto_data.get('name', '').lower().replace(' ', '-')[:100]
             doc_id = f"{scraper_key}-{titulo_limpo}"
-
-            # --- APLIQUE O MESMO PADRÃO DE SEGURANÇA AQUI ---
             preco_texto = produto_data.get('price')
             preco_final = 0.0 # Valor padrão
 
@@ -90,6 +89,8 @@ def salvar_no_firebase(dados_coletados, scraper_key):
                 except (ValueError, AttributeError):
                     preco_final = 0.0
 
+            tags_mapa = {f'tag_{palavra}': True for palavra in nome_do_produto.lower().split()}
+
             dados_para_firestore = {
                 'nome': produto_data.get('name'),
                 'preco': preco_final, # Usa a variável segura
@@ -97,6 +98,7 @@ def salvar_no_firebase(dados_coletados, scraper_key):
                 'imagem_url': produto_data.get('image_url'),
                 'loja_key': scraper_key,
                 'atualizado_em': firestore.SERVER_TIMESTAMP,
+                'tags_de_busca': tags_mapa
             }
             db.collection("suplementos").document(doc_id).set(dados_para_firestore)
             

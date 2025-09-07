@@ -1,0 +1,14 @@
+{% extends "html/base.html" %}
+
+{% block content %}
+
+    <h1>teste</h1>
+    {% for dado in dados %}
+    <p>{{ dado.nome }}</p>
+    <p>R$ {{ dado.preco }}</p>
+    <hr>
+
+    {% endfor %}
+
+
+{% endblock %}
