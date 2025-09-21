@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright, TimeoutError
 import time
+import re
 
 SCRAPINGBEE_KEY = 'I1W5ZETRTHU7GSEJITRYVKXVKQV349ZONR4RB5HRH4GRSNESFVBFJVK3J9USNT1KEG03U2BV035J2AM8' # colocar no arquivo .env depois
 
@@ -32,10 +33,19 @@ def playwright_soup_scraping(url, selectors):
                     preco_tag = card.select_one(selectors.get("price"))
                     image_tag = card.select_one(selectors.get("image"))
                     if nome_tag:
+                        preco_final = None
+                        if preco_tag:
+                            texto_completo_preco = preco_tag.text.strip()
+                            # Usa regex para encontrar o padrão 'R$ XX,XX' no texto
+                            match = re.search(r'R\$\s*([\d\.,]+)', texto_completo_preco)
+                            if match:
+                                # Pega apenas a parte do número (ex: "64,90")
+                                preco_final = match.group(1)
+                        # --- FIM DA CORREÇÃO ---
                         imagem_url = image_tag['src'] if image_tag and image_tag.has_attr('src') else None
                         all_products.append({
                             "name": nome_tag.text.strip(),
-                            "price": preco_tag.text.strip() if preco_tag else None,
+                            "price": preco_final,
                             "image_url": imagem_url
                             
                         })

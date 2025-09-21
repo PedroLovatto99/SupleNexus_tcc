@@ -14,21 +14,13 @@ def analyze_user_query(text_input: str) -> dict:
     Analisa a busca do usuário usando o Gemini e o contexto de suplementos,
     retornando um JSON estruturado.
     """
-    # Use um modelo atual, como o gemini-1.5-flash
-    model = genai.GenerativeModel('gemini-1.5-flash-latest')
-    
-    # Inicia o chat já com o contexto (instruções)
-    chat = model.start_chat(history=[{"role": "user", "parts": [SUPPLEMENT_CONTEXT]}])
-    
-    # Envia a pergunta do usuário
-    response = chat.send_message(text_input)
-
     try:
-        # Tenta extrair o JSON da resposta da IA
+        model = genai.GenerativeModel('gemini-2.0-flash')
+        chat = model.start_chat(history=[{"role": "user", "parts": [SUPPLEMENT_CONTEXT]}])
+        response = chat.send_message(text_input)
         json_str = response.text.strip().replace("```json", "").replace("```", "")
         parsed_data = json.loads(json_str)
         return parsed_data
-    except (json.JSONDecodeError, AttributeError) as e:
-        print(f"Erro ao decodificar a resposta da IA: {e}")
-        # Retorna um objeto de falha padrão se a IA não responder corretamente
+    except Exception as e:
+        print(f"Erro ao decodificar ou comunicar com a IA: {e}")
         return {"is_suplemento": False}

@@ -3,7 +3,8 @@ from .scrapers import search_max_titanium, search_growth, search_darklab, search
 from firebase_admin import firestore
 from uuid import uuid4
 from firebase_admin.exceptions import FirebaseError
-from celery import shared_task
+from unidecode import unidecode
+import re
 
 CATEGORIAS_DE_BUSCA = [
     "creatina",
@@ -73,40 +74,59 @@ def processo_sites(scraper_key):
 
 
 def salvar_no_firebase(dados_coletados, scraper_key):
+
     try:
         db = firestore.client()
+        count_synced = 0
         
         for produto_data in dados_coletados:
-            nome_do_produto = produto_data.get('name', '')
-            titulo_limpo = produto_data.get('name', '').lower().replace(' ', '-')[:100]
-            doc_id = f"{scraper_key}-{titulo_limpo}"
-            preco_texto = produto_data.get('price')
-            preco_final = 0.0 # Valor padrão
+            nome_do_produto = produto_data.get('name')
+            if not nome_do_produto:
+                continue 
 
-            if preco_texto: # Só executa se o preço existir
+            preco_texto = produto_data.get('price')
+            preco_final = 0.0
+            if preco_texto:
                 try:
-                    preco_final = float(preco_texto.replace('R$', '').replace(',', '.').strip())
+                    preco_limpo = preco_texto.replace('R$', '').replace('.', '').replace(',', '.').strip()
+                    preco_final = float(preco_limpo)
                 except (ValueError, AttributeError):
                     preco_final = 0.0
 
-            tags_mapa = {f'tag_{palavra}': True for palavra in nome_do_produto.lower().split()}
+            palavras_originais = nome_do_produto.lower().split()
+            tags_normalizadas = set()
+
+            for palavra in palavras_originais:
+                # Remove acentos (ex: 'termogênicos' -> 'termogenicos') e pontuação
+                palavra_limpa = unidecode(re.sub(r'[^\w\s-]', '', palavra))
+                
+                if palavra_limpa:
+                    tags_normalizadas.add(palavra_limpa)
+                    # Regra simples para plurais: se termina com 's', adiciona a versão sem 's'
+                    if palavra_limpa.endswith('s') and len(palavra_limpa) > 1:
+                        tags_normalizadas.add(palavra_limpa[:-1])
+            
+            tags_mapa = {f'tag_{tag}': True for tag in tags_normalizadas}
 
             dados_para_firestore = {
-                'nome': produto_data.get('name'),
-                'preco': preco_final, # Usa a variável segura
+                'nome': nome_do_produto,
+                'preco': preco_final,
                 'link': produto_data.get('link'),
                 'imagem_url': produto_data.get('image_url'),
                 'loja_key': scraper_key,
                 'atualizado_em': firestore.SERVER_TIMESTAMP,
-                'tags_de_busca': tags_mapa
+                'tags_mapa_de_busca': tags_mapa,
             }
-            db.collection("suplementos").document(doc_id).set(dados_para_firestore)
             
-        print(f"-> Sucesso! {len(dados_coletados)} produtos de '{scraper_key}' sincronizados com o Firestore.")
-        print("##################### 4° VERIFICAÇÃO   ##########################")
+            titulo_para_id = nome_do_produto.lower().replace(' ', '-')[:100]
+            doc_id = f"{scraper_key}-{titulo_para_id}"
+
+            db.collection("suplementos").document(doc_id).set(dados_para_firestore)
+            count_synced += 1
+            
+        print(f"-> Sucesso! {count_synced} produtos de '{scraper_key}' foram salvos/sincronizados com o Firestore.")
 
     except FirebaseError as fe:
-        print(f"ERRO ao salvar no Firestore para '{scraper_key}': {fe}")
+        print(f"-> ERRO de Firebase ao sincronizar '{scraper_key}': {fe}")
     except Exception as e:
-        print(f"ERRO inesperado no Firestore para '{scraper_key}': {e}")
-        
+        print(f"-> ERRO inesperado ao sincronizar '{scraper_key}': {e}")

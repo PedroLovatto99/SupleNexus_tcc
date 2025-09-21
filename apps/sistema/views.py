@@ -1,10 +1,13 @@
-from django.shortcuts import render
-from firebase_admin import firestore
-from google.cloud.firestore_v1.base_query import FieldFilter
+from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm
-from django.shortcuts import redirect
+from firebase_admin import firestore
+from google.cloud.firestore_v1.base_query import FieldFilter, And
 from ..inteligencia_artificial.services.gemini import analyze_user_query
+from unidecode import unidecode
+from .models import *
+
+import re
 
 MARCAS_APROVADAS_ANVISA = [
     'darklab', 'max titanium', 'probiótica', 'integralmedica', 'growth', 
@@ -41,55 +44,66 @@ def pagina_inicial(request):
 
 def pagina_resultado(request):
     query_original = request.GET.get('q', '').strip()
-    lista_de_suplementos = []
+    contexto = {"query": query_original, "dados": []}
     
     if not query_original:
-        return render(request, "resultados.html", {"dados": [], "query": ""})
-
-    # --- ETAPA 1: PRÉ-PROCESSAMENTO COM IA ---
-    dados_ia = analyze_user_query(query_original)
-    
-    # DEBUG 1: Vamos ver o que a IA retornou
-    print("-----------------------------------------")
-    print(f"DEBUG IA: Para a busca '{query_original}', a IA retornou -> {dados_ia}")
-    print("-----------------------------------------")
-
-    if not dados_ia.get("is_suplemento"):
-        contexto = {"dados": [], "query": query_original, "erro": "Sua busca não parece ser sobre suplementos."}
         return render(request, "resultados.html", contexto)
 
-    # --- ETAPA 2: CONSTRUÇÃO DA CONSULTA NO FIRESTORE ---
-    db = firestore.client()
-    consulta_firestore = db.collection("suplementos")
+    # --- ETAPA 1: PRÉ-PROCESSAMENTO COM IA ---
+    # A IA analisa a intenção do usuário e retorna um JSON estruturado
+    dados_ia = analyze_user_query(query_original)
+    
+    # Se a IA não entender ou a busca não for sobre suplementos
+    if not dados_ia.get("is_suplemento"):
+        contexto["erro"] = "Sua busca não parece ser sobre suplementos."
+        return render(request, "resultados.html", contexto)
+    
+    resultados_qs = ProductResult.objects.all()
 
+    # a. Adiciona filtros de tags (para o nome do produto)
     tags = dados_ia.get("tags_de_busca", [])
     if tags:
         for tag in tags:
-            # DEBUG 2: Vamos ver qual filtro está sendo montado
-            campo_de_busca = f'tags_de_busca.tag_{tag}'
-            print(f"DEBUG Firestore: Adicionando filtro -> .where('{campo_de_busca}', '==', True)")
-            consulta_firestore = consulta_firestore.where(field_path=campo_de_busca, op_string='==', value=True)
+            # Filtra o campo 'title' por cada tag, ignorando maiúsculas/minúsculas
+            resultados_qs = resultados_qs.filter(title__icontains=tag)
 
-    # ... (lógica para filtros de preço, etc. que você pode adicionar depois) ...
+    # b. Adiciona filtros específicos extraídos pela IA
+    filtros_ia = dados_ia.get("filtros", {})
+    
+    # Filtro de MARCA
+    if filtros_ia.get("marca"):
+        # A IA já nos dá a 'scraper_key' correta (ex: "growth", "maxtitanium")
+        marca_key = filtros_ia["marca"]
+        # Usa '__' para filtrar através da ForeignKey 'site'
+        resultados_qs = resultados_qs.filter(site__scraper_key=marca_key)
+    
+    # Filtro de PREÇO
+    if filtros_ia.get("preco_maximo"):
+        preco_max = float(filtros_ia["preco_maximo"])
+        # '__lte' significa 'less than or equal to' (menor ou igual a)
+        resultados_qs = resultados_qs.filter(price__lte=preco_max)
 
-    # --- ETAPA 3: EXECUÇÃO E EXIBIÇÃO ---
-    print("DEBUG Firestore: Executando a consulta...")
-    docs = consulta_firestore.stream()
+    # Filtro de MEDIDAS (para buscas como "creatina 300g")
+    medidas = filtros_ia.get("medidas", [])
+    if medidas:
+        for medida in medidas:
+            resultados_qs = resultados_qs.filter(title__icontains=medida)
+
+    if filtros_ia.get("caracteristicas") and "aprovada anvisa" in filtros_ia["caracteristicas"]:
+        resultados_qs = resultados_qs.filter(site__scraper_key__in=MARCAS_APROVADAS_ANVISA)
+
+    lista_de_suplementos = list(resultados_qs.order_by('price').distinct())
     
-    count = 0
-    for suplemento_doc in docs:
-        count += 1
-        dados_suplemento = suplemento_doc.to_dict()
-        dados_suplemento['id'] = suplemento_doc.id
-        lista_de_suplementos.append(dados_suplemento)
-    
-    print(f"DEBUG Firestore: Consulta concluída. {count} documentos encontrados.")
-    print("-----------------------------------------")
-            
-    contexto = {
-        "dados": lista_de_suplementos,
-        "query": query_original
-    }
+    dados_formatados = []
+    for produto in lista_de_suplementos:
+        dados_formatados.append({
+            'nome': produto.title,
+            'preco': produto.price,
+            'imagem_url': produto.image_url,
+            'link': produto.link,
+        })
+
+    contexto["dados"] = dados_formatados
     return render(request, "resultados.html", contexto)
 
 def login_view(request):
