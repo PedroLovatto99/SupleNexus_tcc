@@ -118,7 +118,117 @@
         </div>
     </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const pinnedContainer = document.getElementById('pinned-container');
+    const pinnedProductsRow = document.getElementById('pinned-products-row');
+    
+    // Carrega os produtos fixados do armazenamento local do navegador
+    let pinnedProducts = JSON.parse(localStorage.getItem('pinnedProducts')) || [];
+
+    // Função que desenha um único card de produto (reutilizável)
+    function renderCard(produto, isPinned = false) {
+        const imageUrl = produto.imagem_url || 'https://placehold.co/400x400/EFEFEF/AAAAAA?text=Imagem+Indisponível';
+        const pinIcon = isPinned ? 'bi-x-lg' : 'bi-pin-angle';
+        const pinTitle = isPinned ? 'Remover da comparação' : 'Fixar para comparar';
+        const cardBorder = isPinned ? 'border-primary' : '';
+        const buttonColor = isPinned ? 'btn-primary' : 'btn-light';
+
+        return `
+            <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex align-items-stretch">
+                <div class="card h-100 shadow-sm w-100 ${cardBorder}">
+                     <button class="btn ${buttonColor} btn-sm position-absolute top-0 end-0 m-2 pin-button" data-product-id="${produto.id}" title="${pinTitle}">
+                        <i class="bi ${pinIcon}"></i>
+                    </button>
+                    <div class="text-center p-3">
+                        <img src="${imageUrl}" class="card-img-top" alt="${produto.nome}" style="height: 200px; width: auto; object-fit: contain;">
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">${produto.nome}</h5>
+                        <div class="mt-auto">
+                            <p class="card-text fs-4 fw-bold text-success mb-0">R$ ${produto.preco}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Função que atualiza a seção "Comparando" com os produtos fixados
+    function updatePinnedView() {
+        if (!pinnedContainer || !pinnedProductsRow) return;
+
+        if (pinnedProducts.length === 0) {
+            pinnedContainer.style.display = 'none';
+            return;
+        }
+        
+        let pinnedHtml = '';
+        pinnedProducts.forEach(produto => {
+            pinnedHtml += renderCard(produto, true);
+        });
+
+        pinnedProductsRow.innerHTML = pinnedHtml;
+        pinnedContainer.style.display = 'block';
+    }
+
+    // Função que atualiza a aparência de TODOS os botões de fixar na página
+    function updateAllPinButtons() {
+        const pinnedIds = pinnedProducts.map(p => p.id);
+        document.querySelectorAll('.pin-button').forEach(button => {
+            const productId = parseInt(button.dataset.productId);
+            if(pinnedIds.includes(productId)) {
+                 button.classList.add('btn-primary');
+                 button.innerHTML = '<i class="bi bi-pin-angle-fill"></i>';
+            } else {
+                 button.classList.remove('btn-primary');
+                 button.innerHTML = '<i class="bi bi-pin-angle"></i>';
+            }
+        });
+    }
+
+    // Adiciona o evento de clique na página inteira (delegação de evento)
+    document.body.addEventListener('click', function(event) {
+        const pinButton = event.target.closest('.pin-button');
+        if (pinButton) {
+            const productId = parseInt(pinButton.dataset.productId);
+            const isPinned = pinnedProducts.some(p => p.id === productId);
+
+            if (isPinned) {
+                // Desafixar: remove o produto da lista
+                pinnedProducts = pinnedProducts.filter(p => p.id !== productId);
+            } else {
+                // Fixar: adiciona o produto à lista
+                if (pinnedProducts.length >= 3) {
+                    pinnedProducts.pop(); // Remove o mais antigo
+                }
+                // Encontra os dados do produto que foi clicado lendo o script embutido
+                try {
+                    const productData = JSON.parse(document.getElementById(`${productId}`).textContent);
+                    pinnedProducts.unshift(productData); // Adiciona o novo no início
+                } catch(e) {
+                    console.error("Não foi possível encontrar os dados do produto para fixar.", e);
+                }
+            }
+
+            // Salva a lista atualizada no armazenamento local do navegador
+            localStorage.setItem('pinnedProducts', JSON.stringify(pinnedProducts));
+            
+            // Redesenha a seção de fixados e atualiza a aparência dos botões
+            updatePinnedView();
+            updateAllPinButtons();
+        }
+    });
+
+    // Roda as funções de atualização uma vez quando a página carrega
+    updatePinnedView();
+    updateAllPinButtons();
+});
+</script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 

@@ -1,43 +1,51 @@
 {% extends "base.html" %}
+{% load static %} {# Adicione o load static se ainda não tiver #}
 
 {% block content %}
-
 <div class="container my-5">
     
+    <div id="pinned-container" class="row mb-5" style="display: none;">
+        <div class="col-12">
+            <h2 class="mb-3">Comparando</h2>
+            <div class="row" id="pinned-products-row">
+                </div>
+            <hr>
+        </div>
+    </div>
+
     <div class="row mb-4">
         <div class="col-12">
             {% if query %}
                 <h1 class="display-5">Resultados para: <span class="fw-bold">{{ query }}</span></h1>
-            {% else %}
-                <h1 class="display-5">Nossos Produtos</h1>
             {% endif %}
         </div>
     </div>
 
-    <div class="row">
+    <div class="row" id="main-results-row">
         {% if dados %}
             {% for dado in dados %}
-            <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex align-items-stretch">
-                
+            <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex align-items-stretch product-card-container" data-product-id="{{ dado.id }}">
                 <div class="card h-100 shadow-sm w-100">
+                    
+                    <button 
+                        class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 pin-button" 
+                        data-product-id="{{ dado.id }}"
+                        title="Fixar para comparar">
+                        <i class="bi bi-pin-angle"></i>
+                    </button>
                     
                     {% if dado.imagem_url %}
                     <div class="text-center p-3">
                         <img src="{{ dado.imagem_url }}" class="card-img-top" alt="{{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
                     </div>
-
                     {% else %}
                     <div class="text-center p-3">
-                        <img src="https://placehold.co/400x400/EFEFEF/AAAAAA?text=Imagem+Indisponível" class="card-img-top" alt="{{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
+                        <img src="https://placehold.co/400x400/EFEFEF/AAAAAA?text=Imagem+Indisponível" class="card-img-top" alt="Imagem não disponível para {{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
                     </div>
-
                     {% endif %}
                     
                     <div class="card-body d-flex flex-column">
-                        
                         <h5 class="card-title">{{ dado.nome }}</h5>
-                        
-                        
                         <div class="mt-auto d-flex justify-content-between align-items-center">
                             <p class="card-text fs-4 fw-bold text-success mb-0">
                                 R$ {{ dado.preco|floatformat:2 }}
@@ -46,6 +54,7 @@
                     </div>
                 </div>
             </div>
+            {{ dado|json_script:dado.id }}
             {% endfor %}
         {% else %}
             <div class="col-12">
@@ -54,5 +63,4 @@
         {% endif %}
     </div>
 </div>
-
 {% endblock %}

@@ -50,14 +50,15 @@ def pagina_resultado(request):
         return render(request, "resultados.html", contexto)
 
     # --- ETAPA 1: PRÉ-PROCESSAMENTO COM IA ---
-    # A IA analisa a intenção do usuário e retorna um JSON estruturado
     dados_ia = analyze_user_query(query_original)
     
-    # Se a IA não entender ou a busca não for sobre suplementos
     if not dados_ia.get("is_suplemento"):
         contexto["erro"] = "Sua busca não parece ser sobre suplementos."
         return render(request, "resultados.html", contexto)
+
+    # --- ETAPA 2: CONSTRUÇÃO DA CONSULTA COM O ORM DO DJANGO ---
     
+    # Começa com todos os produtos no banco de dados
     resultados_qs = ProductResult.objects.all()
 
     # a. Adiciona filtros de tags (para o nome do produto)
@@ -89,14 +90,17 @@ def pagina_resultado(request):
         for medida in medidas:
             resultados_qs = resultados_qs.filter(title__icontains=medida)
 
+    # Lógica de negócio para a ANVISA
     if filtros_ia.get("caracteristicas") and "aprovada anvisa" in filtros_ia["caracteristicas"]:
         resultados_qs = resultados_qs.filter(site__scraper_key__in=MARCAS_APROVADAS_ANVISA)
 
     lista_de_suplementos = list(resultados_qs.order_by('price').distinct())
     
+
     dados_formatados = []
     for produto in lista_de_suplementos:
         dados_formatados.append({
+            'id': produto.id, # Importante para a funcionalidade de "fixar"
             'nome': produto.title,
             'preco': produto.price,
             'imagem_url': produto.image_url,
