@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %} 
+{% load static %}
 
 {% block content %}
 <div class="container my-5">
@@ -7,8 +7,7 @@
     <div id="pinned-container" class="row mb-5" style="display: none;">
         <div class="col-12">
             <h2 class="mb-3">Comparando</h2>
-            <div class="row" id="pinned-products-row">
-                </div>
+            <div class="row" id="pinned-products-row"></div>
             <hr>
         </div>
     </div>
@@ -24,9 +23,8 @@
     <div class="row" id="main-results-row">
         {% if dados %}
             {% for dado in dados %}
-            <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex align-items-stretch product-card-container" data-product-id="{{ dado.id }}">
+            <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex align-items-stretch product-card-container">
                 <div class="card h-100 shadow-sm w-100">
-                    
                     <button 
                         class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 pin-button" 
                         data-product-id="{{ dado.id }}"
@@ -35,15 +33,17 @@
                     </button>
                     
                     {% if dado.imagem_url %}
-                    <div class="text-center p-3">
-                        <a href="{{ dado.link }}" target="_blank">
-                            <img src="{{ dado.imagem_url }}" class="card-img-top" alt="{{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;"> 
-                        </a>
-                    </div>
+                    <a href="{{ dado.link }}" target="_blank">
+                        <div class="text-center p-3">
+                            <img src="{{ dado.imagem_url }}" class="card-img-top" alt="{{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
+                        </div>
+                    </a>
                     {% else %}
-                    <div class="text-center p-3">
-                        <img src="https://placehold.co/400x400/EFEFEF/AAAAAA?text=Imagem+Indisponível" class="card-img-top" alt="Imagem não disponível para {{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
-                    </div>
+                    <a href="{{ dado.link }}" target="_blank">
+                        <div class="text-center p-3">
+                            <img src="https://placehold.co/400x400/EFEFEF/AAAAAA?text=Imagem+Indisponível" class="card-img-top" alt="Imagem não disponível para {{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
+                        </div>
+                    </a>
                     {% endif %}
                     
                     <div class="card-body d-flex flex-column">
@@ -59,10 +59,7 @@
             {{ dado|json_script:dado.id }}
             {% endfor %}
         {% else %}
-            <div class="col-12">
-                <p class="lead">Nenhum resultado encontrado para a sua busca.</p>
-            </div>
-        {% endif %}
+            {% endif %}
     </div>
 </div>
 {% endblock %}

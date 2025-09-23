@@ -113,3 +113,18 @@ header {
 .footer-section .social-icons a {
     font-size: 1.5rem;
 }
+
+.card {
+    /* Prepara o card para a animação, tornando a transição suave */
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    border: 2px solid transparent; /* Adiciona uma borda transparente para evitar que o layout "pule" */
+}
+
+.card:hover {
+    /* Faz o card 'saltar' levemente para cima */
+    transform: translateY(-5px);
+    
+    /* Adiciona uma borda verde sólida */
+    border-color: var(--primary-green);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
