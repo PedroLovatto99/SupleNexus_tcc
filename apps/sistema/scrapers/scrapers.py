@@ -10,7 +10,9 @@ def search_max_titanium(query):
         "product_card": ".product-card",
         "name": ".product-card__title",
         "price": ".product-card__priceper",
-        "image": "img.product-card__img"
+        "rating": ".trustvox-stars", 
+        "image": "img.product-card__img",
+        "link": "a.aud-w-full", 
     }
 
     dados_coletados = playwright_soup_scraping(url, SELECTORS)
@@ -27,7 +29,8 @@ def search_growth(query):
         "product_card": ".cardprod", 
         "name": ".cardprod-nomeProduto-t1",
         "price": ".cardprod-valor" ,
-        "image": "img[data-v-2c05bcdd]"
+        "image": "img[data-v-2c14d659]",
+        "link": "a.vitrine-prod",
     }
 
     dados_coletados = playwright_soup_scraping(url, SELECTORS)
@@ -44,7 +47,8 @@ def search_darklab(query):
         "product_card": "li.grid__item", 
         "name": ".full-unstyled-link",
         "price": ".price-item--sale",
-        "image": ".card__media img"
+        "image": ".card__media img",
+        "link": "a.overlay-link"
     }
 
     dados_coletados = playwright_soup_scraping(url, SELECTORS)
@@ -61,7 +65,8 @@ def search_integralmedica(query):
         "product_card": ".vtex-product-summary-2-x-containerNormal", 
         "name": ".vtex-product-summary-2-x-productBrand",
         "price": ".vtex-product-price-1-x-sellingPriceValue",
-        "image": "img.vtex-product-summary-2-x-image"
+        "image": "img.vtex-product-summary-2-x-image",
+        "link": ".vtex-product-summary-2-x-clearLink"
     }
 
     dados_coletados = playwright_soup_scraping(url, SELECTORS)

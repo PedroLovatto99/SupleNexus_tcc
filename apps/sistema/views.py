@@ -104,6 +104,7 @@ def pagina_resultado(request):
             'nome': produto.title,
             'preco': produto.price,
             'imagem_url': produto.image_url,
+            'rating': produto.rating,
             'link': produto.link,
         })
 

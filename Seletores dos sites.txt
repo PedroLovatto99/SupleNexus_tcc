@@ -1,23 +1,27 @@
 Max Titanium:
 - "product_card": ".product-card", 
 - "name": ".product-card__title",
-- "price": ".product-card__priceper"
-- "image": "img.product-card__img"
+- "price": ".product-card__priceper",
+- "image": "img.product-card__img",
+- "link": "a.aud-w-full"
 
 Growth
 - "product_card": ".cardprod", 
 - "name": ".cardprod-nomeProduto-t1",
-- "price": ".cardprod-valor" 
-- "image": "img[data-v-2c05bcdd]"
+- "price": ".cardprod-valor" ,
+- "image": "img[data-v-2c14d659]",
+- "link": "a.vitrine-prod"
 
 Dark Lab:
 - "product_card": "li.grid__item", 
 - "name": ".full-unstyled-link",
-- "price": ".price-item--sale"
-- "image": ".card__media img"
+- "price": ".price-item--sale",
+- "image": ".card__media img",
+- "link": "a.overlay-link"
 
 integralmedica
 - "product_card": ".vtex-product-summary-2-x-containerNormal", 
 - "name": ".vtex-product-summary-2-x-productBrand",
-- "price": ".vtex-product-price-1-x-sellingPriceValue" 
-- "image": "img.vtex-product-summary-2-x-image"
+- "price": ".vtex-product-price-1-x-sellingPriceValue",
+- "image": "img.vtex-product-summary-2-x-image",
+- "link": ".vtex-product-summary-2-x-clearLink"

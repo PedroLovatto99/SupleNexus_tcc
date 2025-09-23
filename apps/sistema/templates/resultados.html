@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %} {# Adicione o load static se ainda não tiver #}
+{% load static %} 
 
 {% block content %}
 <div class="container my-5">
@@ -36,7 +36,9 @@
                     
                     {% if dado.imagem_url %}
                     <div class="text-center p-3">
-                        <img src="{{ dado.imagem_url }}" class="card-img-top" alt="{{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
+                        <a href="{{ dado.link }}" target="_blank">
+                            <img src="{{ dado.imagem_url }}" class="card-img-top" alt="{{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;"> 
+                        </a>
                     </div>
                     {% else %}
                     <div class="text-center p-3">

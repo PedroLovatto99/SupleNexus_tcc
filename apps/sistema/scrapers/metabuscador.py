@@ -1,10 +1,10 @@
 from ..models import Site, ProductResult
 from .scrapers import search_max_titanium, search_growth, search_darklab, search_integralmedica
 from firebase_admin import firestore
-from uuid import uuid4
 from firebase_admin.exceptions import FirebaseError
 from unidecode import unidecode
 import re
+from urllib.parse import urljoin
 
 CATEGORIAS_DE_BUSCA = [
     "creatina",
