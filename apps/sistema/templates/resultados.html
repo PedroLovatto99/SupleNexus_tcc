@@ -20,6 +20,20 @@
         </div>
     </div>
 
+    <div class="col-md-4">
+        <form method="GET" action="{% url 'pagina_resultados' %}" class="d-flex justify-content-md-end">
+            <input type="hidden" name="q" value="{{ query }}">
+            
+            <div class="input-group" style="max-width: 250px;">
+                <label class="input-group-text" for="sortOrder">Ordenar por</label>
+                <select class="form-select" id="sortOrder" name="sort" onchange="this.form.submit()">
+                    <option value="price_asc" {% if request.GET.sort == 'price_asc' or not request.GET.sort %}selected{% endif %}>Menor Preço</option>
+                    <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Maior Preço</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
     <div class="row" id="main-results-row">
         {% if dados %}
             {% for dado in dados %}

@@ -44,14 +44,19 @@ def pagina_inicial(request):
 
 def pagina_resultado(request):
     query_original = request.GET.get('q', '').strip()
+    # 1. Lê o parâmetro de ordenação da URL. O padrão é 'price_asc' (menor preço).
+    sort_order = request.GET.get('sort', 'price_asc')
+    
     contexto = {"query": query_original, "dados": []}
     
     if not query_original:
         return render(request, "resultados.html", contexto)
 
     # --- ETAPA 1: PRÉ-PROCESSAMENTO COM IA ---
+    # A IA analisa a intenção do usuário e retorna um JSON estruturado
     dados_ia = analyze_user_query(query_original)
     
+    # Se a IA não entender ou a busca não for sobre suplementos
     if not dados_ia.get("is_suplemento"):
         contexto["erro"] = "Sua busca não parece ser sobre suplementos."
         return render(request, "resultados.html", contexto)
@@ -94,9 +99,18 @@ def pagina_resultado(request):
     if filtros_ia.get("caracteristicas") and "aprovada anvisa" in filtros_ia["caracteristicas"]:
         resultados_qs = resultados_qs.filter(site__scraper_key__in=MARCAS_APROVADAS_ANVISA)
 
-    lista_de_suplementos = list(resultados_qs.order_by('price').distinct())
+    # --- ETAPA 3: EXECUÇÃO E ORDENAÇÃO DINÂMICA ---
     
-
+    # 2. Define a ordenação com base no parâmetro 'sort'
+    if sort_order == 'price_desc':
+        # Ordena do maior para o menor preço ('-price')
+        lista_de_suplementos = list(resultados_qs.order_by('-price').distinct())
+    else:
+        # Por padrão (ou se for 'price_asc'), ordena do menor para o maior
+        lista_de_suplementos = list(resultados_qs.order_by('price').distinct())
+    
+    # --- ETAPA 4: PREPARAÇÃO DOS DADOS PARA O TEMPLATE ---
+    # Formata os objetos do model em dicionários para o template
     dados_formatados = []
     for produto in lista_de_suplementos:
         dados_formatados.append({
@@ -104,12 +118,13 @@ def pagina_resultado(request):
             'nome': produto.title,
             'preco': produto.price,
             'imagem_url': produto.image_url,
-            'rating': produto.rating,
             'link': produto.link,
+            'rating': produto.rating,
         })
 
     contexto["dados"] = dados_formatados
     return render(request, "resultados.html", contexto)
+
 
 def login_view(request):
     login_form = AuthenticationForm(data=request.POST or None)
