@@ -126,6 +126,10 @@ def pagina_resultado(request):
     return render(request, "resultados.html", contexto)
 
 
+def faq_view(request):
+    return render(request, "faq.html")
+
+
 def login_view(request):
     login_form = AuthenticationForm(data=request.POST or None)
     if request.method == 'POST':

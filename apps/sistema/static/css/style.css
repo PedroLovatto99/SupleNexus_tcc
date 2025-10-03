@@ -128,3 +128,77 @@ header {
     border-color: var(--primary-green);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
+
+.accordion-item {
+    margin-bottom: 1rem; /* Espaçamento entre os itens do acordeão */
+    border: 1px solid #dee2e6; /* Borda leve para cada item */
+    border-radius: 0.5rem; /* Bordas arredondadas */
+    overflow: hidden; /* Garante que o conteúdo não vaze das bordas arredondadas */
+}
+
+.accordion-button {
+    background-color: #fff; /* Fundo branco para o botão */
+    color: #343a40; /* Cor do texto padrão */
+    font-weight: 600; /* Texto um pouco mais negrito */
+    padding: 1.25rem 1.5rem; /* Aumenta o padding do botão */
+    border: none; /* Remove a borda padrão do botão */
+    box-shadow: none; /* Remove a sombra padrão do botão */
+    transition: background-color 0.2s ease; /* Transição suave no hover */
+    display: flex; /* Para alinhar o texto e o ícone */
+    justify-content: space-between; /* Espaçamento entre o texto e o ícone */
+    align-items: center; /* Alinha verticalmente */
+}
+
+.accordion-button:not(.collapsed) {
+    color: #000; /* Cor do texto quando ativo */
+    background-color: #f8f9fa; /* Um cinza claro quando aberto */
+    border-bottom: 1px solid #dee2e6; /* Borda inferior quando aberto */
+}
+
+.accordion-button:focus {
+    box-shadow: none; /* Remove o focus outline padrão do Bootstrap */
+    border-color: transparent;
+}
+
+.accordion-button::after {
+    flex-shrink: 0; /* Impede que a seta diminua */
+    width: 1.25rem; /* Ajusta o tamanho da seta */
+    height: 1.25rem; /* Ajusta o tamanho da seta */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23212529'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+    transition: transform 0.2s ease-in-out; /* Transição suave para a rotação da seta */
+}
+
+.accordion-button:not(.collapsed)::after {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23212529'%3e%3cpath fill-rule='evenodd' d='M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z'/%3e%3c/svg%3e");
+    transform: rotate(180deg); /* Gira a seta quando o item está aberto */
+}
+
+.accordion-body {
+    padding: 1.5rem; /* Espaçamento interno do conteúdo */
+    background-color: #fff; /* Fundo branco para o conteúdo */
+    border-top: 1px solid #dee2e6; /* Borda superior do corpo do acordeão */
+}
+
+.accordion-body ul {
+    margin-bottom: 0; /* Remove a margem inferior padrão da lista */
+}
+
+/* Ajuste para o bloco de alerta para ter as bordas mais suaves */
+.alert-warning {
+    border-radius: 0.5rem; /* Arredonda as bordas do alerta */
+    background-color: #fff3cd; /* Cor de fundo padrão de alerta do Bootstrap */
+    border-color: #ffecb5; /* Cor da borda padrão */
+    color: #664d03; /* Cor do texto padrão */
+}
+
+.alert-warning svg {
+    color: #664d03; /* Cor do ícone do alerta */
+}
+
+/* Estilo para a fonte/bloco de citação */
+.blockquote {
+    border-radius: 0.5rem; /* Arredonda as bordas do blockquote */
+    font-style: italic;
+}
+
+/* Removendo a cor de fundo verde para replicar o visual branco da imagem 2 */
