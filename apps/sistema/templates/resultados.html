@@ -7,27 +7,27 @@
     <div id="pinned-container" class="row mb-5" style="display: none;">
         <div class="col-12">
             <h2 class="mb-3">Comparando</h2>
-            <div class="row" id="pinned-products-row"></div>
+            <div class="row" id="pinned-products-row">
+                </div>
             <hr>
         </div>
     </div>
 
-    <div class="row mb-4 align-items-center">
+    <div class="row mb-4 pb-3 align-items-center border-bottom">
         <div class="col-md-8">
             {% if query %}
-                <h1 class="display-5">Resultados para: <span class="fw-bold">{{ query }}</span></h1>
+                <h1 class="display-5 text-dark fw-light">Resultados para: <span class="fw-bold text-dark">{{ query }}</span></h1>
+            {% else %}
+                <h1 class="display-5 text-dark fw-light">Todos os Produtos</h1>
             {% endif %}
         </div>
-
-        <div class="col-md-4">
+        <div class="col-md-4 mt-3 mt-md-0">
             <form method="GET" action="{% url 'pagina_resultados' %}" class="d-flex justify-content-md-end">
                 <input type="hidden" name="q" value="{{ query }}">
-                
                 <div class="input-group" style="max-width: 250px;">
-                    <label class="input-group-text" for="sortOrder">Ordenar por</label>
-                    <select class="form-select" id="sortOrder" name="sort" onchange="this.form.submit()">
-                        <option value="price_asc" {% if request.GET.sort == 'price_asc' or not request.GET.sort %}selected{% endif %}>Menor Preço</option>
-                        <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Maior Preço</option>
+                    <select class="form-select rounded-pill border-2" id="sortOrder" name="sort" onchange="this.form.submit()">
+                        <option value="price_asc" {% if request.GET.sort == 'price_asc' or not request.GET.sort %}selected{% endif %}>Ordenar por Menor Preço</option>
+                        <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Ordenar por Maior Preço</option>
                     </select>
                 </div>
             </form>
@@ -38,32 +38,51 @@
         {% if dados %}
             {% for dado in dados %}
             <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex align-items-stretch product-card-container">
-                <div class="card h-100 shadow-sm w-100">
+                <div class="card h-100 w-100 border-0">
+                    
+                    {% if dado.marca_aprovada %}
+                        <div 
+                            class="d-flex align-items-center position-absolute top-0 start-0 m-2" 
+                            style="z-index: 10;" 
+                            title="Marca com produtos aprovados pela ANVISA">
+                            
+                            <img src="{% static 'img/anvisa-logo.png' %}" alt="Selo ANVISA" style="width: 60px; height: 60px;">
+                            
+                            <i class="bi bi-check-circle-fill text-success fs-5 ms-1"></i>
+
+                        </div>
+                    {% endif %}
+
                     <button 
-                        class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 pin-button" 
+                        class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 pin-button rounded-circle" 
                         data-product-id="{{ dado.id }}"
-                        title="Fixar para comparar">
+                        title="Fixar para comparar"
+                        style="z-index: 10;">
                         <i class="bi bi-pin-angle"></i>
                     </button>
                     
-                    {% if dado.imagem_url %}
-                    <a href="{{ dado.link }}" target="_blank">
+                    <a {% if dado.link %}href="{{ dado.link }}" target="_blank"{% endif %} class="product-image-link d-inline-block">
                         <div class="text-center p-3">
-                            <img src="{{ dado.imagem_url }}" class="card-img-top" alt="{{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
+                            {% if dado.imagem_url %}
+                                <img src="{{ dado.imagem_url }}" class="card-img-top product-image" alt="{{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
+                            {% else %}
+                                <img src="{% static 'img/imagem_indisponivel.jpg' %}" class="card-img-top product-image" alt="Imagem não disponível para {{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
+                            {% endif %}
                         </div>
                     </a>
-                    {% else %}
-                    <a href="{{ dado.link }}" target="_blank">
-                        <div class="text-center p-3">
-                            <img src="{% static 'img/imagem_indisponivel.jpg' %}" class="card-img-top" alt="Imagem não disponível para {{ dado.nome }}" style="height: 200px; width: auto; object-fit: contain;">
-                        </div>
-                    </a>
-                    {% endif %}
                     
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">{{ dado.nome }}</h5>
-                        <div class="mt-auto d-flex justify-content-between align-items-center">
-                            <p class="card-text fs-4 fw-bold text-success mb-0">
+                    <div class="card-body d-flex flex-column text-center">
+                        <h5 class="card-title fw-bold">{{ dado.nome }}</h5>
+                        
+                        {% if dado.rating %}
+                        <div class="d-flex align-items-center justify-content-center my-2">
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <span class="ms-1 fw-bold">{{ dado.rating|floatformat:1 }}</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="mt-auto pt-3 border-top">
+                            <p class="card-text fs-4 fw-bold text-primary-green mb-0">
                                 R$ {{ dado.preco|floatformat:2 }}
                             </p>
                         </div>
@@ -73,7 +92,14 @@
             {{ dado|json_script:dado.id }}
             {% endfor %}
         {% else %}
-            {% endif %}
+            <div class="col-12">
+                {% if erro %}
+                    <p class="lead text-danger">{{ erro }}</p>
+                {% else %}
+                    <p class="lead">Nenhum resultado encontrado para a sua busca.</p>
+                {% endif %}
+            </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

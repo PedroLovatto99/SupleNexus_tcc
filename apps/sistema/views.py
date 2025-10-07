@@ -10,7 +10,7 @@ from .models import *
 import re
 
 MARCAS_APROVADAS_ANVISA = [
-    'darklab', 'max titanium', 'probiótica', 'integralmedica', 'growth', 
+    'darklab', 'maxtitanium', 'probiótica', 'integralmedica', 'growth', 
 ]
 
 def pagina_inicial(request):
@@ -111,15 +111,22 @@ def pagina_resultado(request):
     
     # --- ETAPA 4: PREPARAÇÃO DOS DADOS PARA O TEMPLATE ---
     # Formata os objetos do model em dicionários para o template
+
     dados_formatados = []
+
     for produto in lista_de_suplementos:
+        # --- LÓGICA DO SELO ANVISA MOVIDA PARA DENTRO DO LOOP ---
+        # Verifica se a scraper_key do site deste produto está na sua lista
+        marca_aprovada = produto.site.scraper_key in MARCAS_APROVADAS_ANVISA
+        
         dados_formatados.append({
-            'id': produto.id, # Importante para a funcionalidade de "fixar"
+            'id': produto.id,
             'nome': produto.title,
             'preco': produto.price,
             'imagem_url': produto.image_url,
             'link': produto.link,
             'rating': produto.rating,
+            'marca_aprovada': marca_aprovada
         })
 
     contexto["dados"] = dados_formatados

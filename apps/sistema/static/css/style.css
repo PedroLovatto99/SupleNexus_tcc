@@ -115,9 +115,10 @@ header {
 }
 
 .card {
-    /* Prepara o card para a animação, tornando a transição suave */
-    transition: transform 0.3s ease, border-color 0.3s ease;
-    border: 2px solid transparent; /* Adiciona uma borda transparente para evitar que o layout "pule" */
+    transition: transform 0.3s ease, box-shadow 0.3s ease; /* Transição suave para o efeito de hover */
+    border: none; /* Remove a borda padrão */
+    border-radius: 0.75rem; /* Bordas um pouco mais arredondadas */
+    box-shadow: 0 4px 15px rgba(1, 1, 1, 0.09); /* Sombra suave padrão */
 }
 
 .card:hover {
@@ -127,6 +128,11 @@ header {
     /* Adiciona uma borda verde sólida */
     border-color: var(--primary-green);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.price-text {
+    color: black;
+    font-weight: bold;
 }
 
 .accordion-item {
