@@ -207,4 +207,76 @@ header {
     font-style: italic;
 }
 
-/* Removendo a cor de fundo verde para replicar o visual branco da imagem 2 */
+/* --- Estilos para a Legenda Modal (VERSÃO COM ÍCONE E TEXTO) --- */
+
+.legend-trigger-btn {
+    text-decoration: none;
+    display: flex; /* Para alinhar o ícone e o texto */
+    align-items: center; /* Alinha verticalmente */
+    gap: 0.5rem; /* Espaço entre o ícone e o texto */
+    
+    background-color: #fff; /* Fundo branco padrão */
+    border: 1px solid #dee2e6; /* Borda suave */
+    border-radius: 2rem; /* Bordas arredondadas (formato cápsula) */
+    padding: 0.5rem 1rem; /* Espaçamento interno da cápsula */
+    
+    /* Centraliza o ícone e o texto dentro do botão se o texto for curto */
+    justify-content: center; 
+    
+    transition: all 0.2s ease-in-out; /* Transição suave para todas as propriedades */
+}
+
+/* Estilo do ícone dentro da cápsula */
+.legend-trigger-btn .bi-info-circle-fill {
+    color: var(--primary-green); /* Cor do ícone verde padrão */
+    font-size: 1.25rem; /* Tamanho do ícone */
+    /* Removido o background-color e border-radius daqui, pois a cápsula fará isso */
+    /* Removido o padding daqui, a cápsula já dá o espaçamento */
+    line-height: 1; /* Garante alinhamento vertical */
+}
+
+/* Estilo do texto dentro da cápsula */
+.legend-trigger-btn span {
+    color: #343a40; /* Cor escura para o texto padrão */
+    font-weight: 500;
+    line-height: 1; /* Garante alinhamento vertical */
+    white-space: nowrap; /* Impede que o texto quebre em várias linhas */
+}
+
+/* Efeito de hover na cápsula inteira */
+.legend-trigger-btn:hover,
+.legend-trigger-btn:focus {
+    background-color: var(--primary-green); /* Fundo da cápsula fica verde */
+    border-color: var(--primary-green); /* Borda também fica verde */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Sombra suave */
+    transform: translateY(-2px); /* Efeito de "levantar" */
+}
+
+/* No hover, o ícone e o texto mudam de cor para branco */
+.legend-trigger-btn:hover .bi-info-circle-fill,
+.legend-trigger-btn:hover span {
+    color: white; /* Cor branca para o ícone e texto no hover */
+}
+
+/* Remove o brilho de foco azul padrão do botão Bootstrap */
+.legend-trigger-btn:focus {
+    box-shadow: none;
+}
+
+
+/* O resto do CSS do modal continua o mesmo */
+#legendModal .modal-content {
+    border-radius: 0.75rem;
+    border: none;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+#legendModal .modal-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+#legendModal .modal-title {
+    font-weight: 600;
+    color: #343a40;
+}

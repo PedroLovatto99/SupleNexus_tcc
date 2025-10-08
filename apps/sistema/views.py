@@ -42,9 +42,49 @@ def pagina_inicial(request):
             
 #     return render(request, "resultados.html", {"dados": lista_de_suplementos, "query": query})
 
+def classify_whey_type(title):
+    """
+    Classifica o tipo de whey com base na lista exata de nomes de produtos.
+    """
+    title_lower = title.lower()
+
+    # --- HIPERCALÓRICOS (Têm prioridade) ---
+    hipercaloricos = ['whey pro 1kg', 'whey one refil 900g']
+    if any(name in title_lower for name in hipercaloricos):
+        return 'hipercalorico'
+
+    # --- BLENDS 3W (Concentrado + Isolado + Hidrolisado) ---
+    blends_3w = ['top whey 3w', '3w whey protein']
+    if any(name in title_lower for name in blends_3w):
+        return '3w' # Usaremos o selo de hidrolisado
+
+    # --- BLENDS (Concentrado + Isolado) ---
+    blends = ['whey blend']
+    if any(name in title_lower for name in blends):
+        return 'blend' # Usaremos o selo de isolado
+
+    # --- PUROS (Do mais raro para o mais comum) ---
+    if 'whey protein hidrolisado' in title_lower:
+        return 'hidrolisado'
+    
+    if 'whey protein isolado' in title_lower or 'isowhey' in title_lower or 'iso whey zero' in title_lower:
+        return 'isolado'
+    
+    # --- CONCENTRADOS (Se não for nenhum dos acima, provavelmente é concentrado) ---
+    concentrados = [
+        'dose whey protein concentrado', 'basic whey protein', 'medium whey protein',
+        '(top) whey protein concentrado', 'whey e egg', '100% whey',
+        'whey protein dr. peanut', 'whey protein concentrado', 'my whey'
+    ]
+    if any(name in title_lower for name in concentrados):
+        return 'concentrado'
+
+    # Se não se encaixar em nenhuma regra específica de whey, não retorna tipo
+    return None
+
+
 def pagina_resultado(request):
     query_original = request.GET.get('q', '').strip()
-    # 1. Lê o parâmetro de ordenação da URL. O padrão é 'price_asc' (menor preço).
     sort_order = request.GET.get('sort', 'price_asc')
     
     contexto = {"query": query_original, "dados": []}
@@ -52,72 +92,49 @@ def pagina_resultado(request):
     if not query_original:
         return render(request, "resultados.html", contexto)
 
-    # --- ETAPA 1: PRÉ-PROCESSAMENTO COM IA ---
-    # A IA analisa a intenção do usuário e retorna um JSON estruturado
     dados_ia = analyze_user_query(query_original)
     
-    # Se a IA não entender ou a busca não for sobre suplementos
     if not dados_ia.get("is_suplemento"):
         contexto["erro"] = "Sua busca não parece ser sobre suplementos."
         return render(request, "resultados.html", contexto)
 
-    # --- ETAPA 2: CONSTRUÇÃO DA CONSULTA COM O ORM DO DJANGO ---
-    
-    # Começa com todos os produtos no banco de dados
     resultados_qs = ProductResult.objects.all()
 
-    # a. Adiciona filtros de tags (para o nome do produto)
     tags = dados_ia.get("tags_de_busca", [])
     if tags:
         for tag in tags:
-            # Filtra o campo 'title' por cada tag, ignorando maiúsculas/minúsculas
             resultados_qs = resultados_qs.filter(title__icontains=tag)
 
-    # b. Adiciona filtros específicos extraídos pela IA
     filtros_ia = dados_ia.get("filtros", {})
     
-    # Filtro de MARCA
     if filtros_ia.get("marca"):
-        # A IA já nos dá a 'scraper_key' correta (ex: "growth", "maxtitanium")
         marca_key = filtros_ia["marca"]
-        # Usa '__' para filtrar através da ForeignKey 'site'
         resultados_qs = resultados_qs.filter(site__scraper_key=marca_key)
     
-    # Filtro de PREÇO
     if filtros_ia.get("preco_maximo"):
         preco_max = float(filtros_ia["preco_maximo"])
-        # '__lte' significa 'less than or equal to' (menor ou igual a)
         resultados_qs = resultados_qs.filter(price__lte=preco_max)
 
-    # Filtro de MEDIDAS (para buscas como "creatina 300g")
     medidas = filtros_ia.get("medidas", [])
     if medidas:
         for medida in medidas:
             resultados_qs = resultados_qs.filter(title__icontains=medida)
 
-    # Lógica de negócio para a ANVISA
     if filtros_ia.get("caracteristicas") and "aprovada anvisa" in filtros_ia["caracteristicas"]:
         resultados_qs = resultados_qs.filter(site__scraper_key__in=MARCAS_APROVADAS_ANVISA)
 
-    # --- ETAPA 3: EXECUÇÃO E ORDENAÇÃO DINÂMICA ---
-    
-    # 2. Define a ordenação com base no parâmetro 'sort'
     if sort_order == 'price_desc':
-        # Ordena do maior para o menor preço ('-price')
         lista_de_suplementos = list(resultados_qs.order_by('-price').distinct())
     else:
-        # Por padrão (ou se for 'price_asc'), ordena do menor para o maior
         lista_de_suplementos = list(resultados_qs.order_by('price').distinct())
     
-    # --- ETAPA 4: PREPARAÇÃO DOS DADOS PARA O TEMPLATE ---
-    # Formata os objetos do model em dicionários para o template
-
     dados_formatados = []
 
     for produto in lista_de_suplementos:
-        # --- LÓGICA DO SELO ANVISA MOVIDA PARA DENTRO DO LOOP ---
-        # Verifica se a scraper_key do site deste produto está na sua lista
         marca_aprovada = produto.site.scraper_key in MARCAS_APROVADAS_ANVISA
+        
+        # --- NOVIDADE: Classifica o whey aqui ---
+        whey_type = classify_whey_type(produto.title)
         
         dados_formatados.append({
             'id': produto.id,
@@ -126,12 +143,12 @@ def pagina_resultado(request):
             'imagem_url': produto.image_url,
             'link': produto.link,
             'rating': produto.rating,
-            'marca_aprovada': marca_aprovada
+            'marca_aprovada': marca_aprovada,
+            'whey_type': whey_type  # Adiciona o tipo de whey ao dicionário
         })
 
     contexto["dados"] = dados_formatados
     return render(request, "resultados.html", contexto)
-
 
 def faq_view(request):
     return render(request, "faq.html")

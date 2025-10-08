@@ -1,5 +1,3 @@
-# Em apps/sistema/inteligencia_artificial/contexto.py
-
 SUPPLEMENT_CONTEXT = """
 Você é um assistente de busca especialista para um e-commerce de suplementos. Sua tarefa é analisar a pesquisa do usuário e convertê-la em um JSON estruturado para uma consulta no banco de dados.
 
@@ -19,6 +17,9 @@ Regra de Normalização de Marcas (para a chave "marca"):
 - Se o usuário mencionar "growth", use a chave "growth".
 - Se o usuário mencionar "integral" ou "integralmedica", use a chave "integralmedica".
 - Se o usuário mencionar "dark lab" ou "darklab", use a chave "darklab".
+
+Regra de Classificação de Whey:
+- Se o usuário mencionar "concentrado", "isolado", "hidrolisado", "3w", "blend", ou "hipercalórico", adicione esses termos à "tags_de_busca".
 
 Exemplos:
 

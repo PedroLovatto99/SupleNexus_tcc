@@ -24,11 +24,15 @@
         <div class="col-md-4 mt-3 mt-md-0">
             <form method="GET" action="{% url 'pagina_resultados' %}" class="d-flex justify-content-md-end">
                 <input type="hidden" name="q" value="{{ query }}">
-                <div class="input-group" style="max-width: 250px;">
-                    <select class="form-select rounded-pill border-2" id="sortOrder" name="sort" onchange="this.form.submit()">
+                <div class="d-flex align-items-center">
+                    <select class="form-select rounded-pill border-2" id="sortOrder" name="sort" onchange="this.form.submit()" style="min-width: 240px;  margin-right: 40px;">
                         <option value="price_asc" {% if request.GET.sort == 'price_asc' or not request.GET.sort %}selected{% endif %}>Ordenar por Menor Preço</option>
                         <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Ordenar por Maior Preço</option>
                     </select>
+                    <button type="button" class="btn btn-sm btn-link ms-2 legend-trigger-btn" data-bs-toggle="modal" data-bs-target="#legendModal">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span class="ms-2">Legenda dos Selos</span>
+                    </button>
                 </div>
             </form>
         </div>
@@ -40,31 +44,38 @@
             <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex align-items-stretch product-card-container">
                 <div class="card h-100 w-100 border-0">
                     
-            <div class="position-absolute top-0 start-0 m-2" style="z-index: 10;">
+                    <div class="position-absolute top-0 start-0 m-2" style="z-index: 10;">
 
                         {% if dado.marca_aprovada %}
-                        <div 
-                            class="d-flex align-items-center" 
-                            title="Marca com produtos aprovados pela ANVISA">
-                            
+                        <div class="d-flex align-items-center" title="Marca com produtos aprovados pela ANVISA">
                             <img src="{% static 'img/anvisa-logo.png' %}" alt="Selo ANVISA" style="width: 60px; height: 60px;">
                             <i class="bi bi-check-circle-fill text-success fs-5 ms-1"></i>
                         </div>
                         {% endif %}
 
                         {% if 'creapure' in dado.nome|lower %}
-                            <div class="mt-1" title="Contém creatina com selo Creapure®">
-                                <img src="{% static 'img/creapure-logo.png' %}" alt="Selo Creapure" style="width: 100px; height: 40px;" >
-                            </div>
+                        <div class="mt-1" title="Contém creatina com selo Creapure®">
+                            <img src="{% static 'img/creapure-logo.png' %}" alt="Selo Creapure" style="width: 100px; height: 40px;">
+                        </div>
                         {% endif %}
 
+                        {# --- NOVIDADE: LÓGICA DOS SELOS DE WHEY --- #}
+                        {% if dado.whey_type %}
+                        <div class="mt-1">
+                            {% if dado.whey_type == 'concentrado' %}
+                                <img src="{% static 'img/concentrado.png' %}" alt="Whey Concentrado" title="Whey Concentrado" style="width: 40px;">
+                            {% elif dado.whey_type == 'isolado' or dado.whey_type == 'blend' %}
+                                <img src="{% static 'img/isolado.png' %}" alt="Whey Isolado" title="Whey Isolado / Blend" style="width: 70px;">
+                            {% elif dado.whey_type == 'hidrolisado' or dado.whey_type == '3w' %}
+                                <img src="{% static 'img/hidrolisado.png' %}" alt="Whey Hidrolisado" title="Whey Hidrolisado / 3W" style="width: 70px;">
+                            {% elif dado.whey_type == 'hipercalorico' %}
+                                <img src="{% static 'img/hipercalorico.png' %}" alt="Hipercalórico" title="Hipercalórico" style="width: 80px;">
+                            {% endif %}
+                        </div>
+                        {% endif %}
                     </div>
 
-                    <button 
-                        class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 pin-button rounded-circle" 
-                        data-product-id="{{ dado.id }}"
-                        title="Fixar para comparar"
-                        style="z-index: 10;">
+                    <button class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 pin-button rounded-circle" data-product-id="{{ dado.id }}" title="Fixar para comparar" style="z-index: 10;">
                         <i class="bi bi-pin-angle"></i>
                     </button>
                     
@@ -89,14 +100,11 @@
                         {% endif %}
 
                         <div class="mt-auto pt-3 border-top">
-                            <p class="card-text fs-4 fw-bold text-primary-green mb-0">
-                                R$ {{ dado.preco|floatformat:2 }}
-                            </p>
+                            <p class="card-text fs-4 fw-bold text-primary-green mb-0">R$ {{ dado.preco|floatformat:2 }}</p>
                         </div>
                     </div>
                 </div>
             </div>
-
             {{ dado|json_script:dado.id }}
             {% endfor %}
         {% else %}
@@ -108,6 +116,58 @@
                 {% endif %}
             </div>
         {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="legendModal" tabindex="-1" aria-labelledby="legendModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="legendModalLabel">Legenda dos Selos</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex align-items-center">
+                        <div style="min-width: 60px;" class="text-center">
+                            <img src="{% static 'img/anvisa-logo.png' %}" alt="Selo ANVISA" style="width: 40px; height: 40px; vertical-align: middle;">
+                            <i class="bi bi-check-circle-fill text-success fs-6" style="vertical-align: middle;"></i>
+                        </div>
+                        <span class="ms-3">Marca com produtos aprovados em laudos de pureza.</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <div style="min-width: 60px;" class="text-center">
+                           <img src="{% static 'img/creapure-logo.png' %}" alt="Selo Creapure" style="width: 60px;">
+                        </div>
+                        <span class="ms-3">Creatina com selo de matéria-prima Creapure®.</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <div style="min-width: 60px;" class="text-center">
+                            <img src="{% static 'img/hipercalorico.png' %}" alt="Selo Hipercalórico" style="width: 50px;">
+                        </div>
+                        <span class="ms-3">Whey Hipercalórico (Contém mais carboidratos que proteínas)</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <div style="min-width: 60px;" class="text-center">
+                            <img src="{% static 'img/concentrado.png' %}" alt="Selo Concentrado" style="width: 40px;">
+                        </div>
+                        <span class="ms-3">Whey Protein Concentrado (WPC).</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <div style="min-width: 60px;" class="text-center">
+                            <img src="{% static 'img/isolado.png' %}" alt="Selo Isolado" style="width: 50px;">
+                        </div>
+                        <span class="ms-3">Whey Protein Isolado (WPI) ou Blend.</span>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <div style="min-width: 60px;" class="text-center">
+                            <img src="{% static 'img/hidrolisado.png' %}" alt="Selo Hidrolisado" style="width: 50px;">
+                        </div>
+                        <span class="ms-3">Whey Protein Hidrolisado (WPH) ou 3W.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}
