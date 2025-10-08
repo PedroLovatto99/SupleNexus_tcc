@@ -26,7 +26,6 @@ def pagina_inicial(request):
 def pagina_inicial(request):
     contexto = {}
     
-    # --- LÓGICA DE RECOMENDAÇÃO MOVIDA PARA CÁ ---
     if request.user.is_authenticated:
         usuario = request.user
         historico = HistoricoBusca.objects.filter(usuario=usuario)[:50]
@@ -34,7 +33,7 @@ def pagina_inicial(request):
         recomendacoes = {}
         if historico:
             todas_as_palavras = []
-            palavras_ignoradas = ['de', 'da', 'do', 'para', 'com', 'a', 'o', 'e', 'em', 'whey', 'protein']
+            palavras_ignoradas = ['de', 'da', 'do', 'para', 'com', 'a', 'o', 'e', 'em']
 
             for item in historico:
                 palavras = re.findall(r'\b\w+\b', item.termo_busca.lower())
@@ -43,11 +42,13 @@ def pagina_inicial(request):
                         todas_as_palavras.append(palavra)
             
             contador = Counter(todas_as_palavras)
-            termos_principais = [termo for termo, contagem in contador.most_common(3)]
+            
+            # --- MUDANÇA 1: Pegar os 2 termos mais comuns, em vez de 3 ---
+            termos_principais = [termo for termo, contagem in contador.most_common(2)]
             
             for termo in termos_principais:
-                # Busca produtos que contenham o termo, formata e adiciona ao dicionário
-                produtos_qs = ProductResult.objects.filter(title__icontains=termo).order_by('?')[:4]
+                # --- MUDANÇA 2: Buscar 3 produtos para cada termo, em vez de 4 ---
+                produtos_qs = ProductResult.objects.filter(title__icontains=termo).order_by('?')[:3]
                 
                 if produtos_qs.exists():
                     produtos_formatados = []

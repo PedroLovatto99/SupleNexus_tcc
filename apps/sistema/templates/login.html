@@ -1,23 +1,44 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
-    <div class="login-container">
-        <h2>LOGIN</h2>
-        <form method="post" class="login-form">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="id_username">Usuário</label>
-                {{ login_form.username }}
-            </div>
-            <div class="form-group">
-                <label for="id_password">Senha</label>
-                {{ login_form.password }}
-            </div>
-            <button type="submit" class="login-button">Entrar</button>
-        </form>
+<div class="container">
+    <div class="row">
+        <div class="col-12">
 
-        {% if login_form.errors %}
-            <p class="error-message">Erro ao tentar fazer login. Verifique suas credenciais e tente novamente.</p>
-        {% endif %}
+            <div class="form-container">
+            
+                <h1>Login</h1>
+            
+                <form method="post" class="login-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        {{ login_form.username.label_tag }}
+                        {{ login_form.username }}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ login_form.password.label_tag }}
+                        {{ login_form.password }}
+                    </div>
+
+                    {% if login_form.errors %}
+                        <div class="alert alert-danger mt-3">
+                            Usuário ou senha inválidos. Por favor, tente novamente.
+                        </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn btn-primary mt-4">Entrar</button>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p>Não tem uma conta? <a href="{% url 'criar_usuario' %}">Crie uma aqui.</a></p>
+                </div>
+
+            </div>
+
+        </div>
     </div>
+</div>
 {% endblock %}
