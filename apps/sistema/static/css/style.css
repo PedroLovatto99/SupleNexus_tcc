@@ -357,3 +357,29 @@ header {
     background-color: var(--primary-green);
     border: none;
 }
+
+.form-container .form-group {
+    margin-bottom: 2rem; /* Espaçamento entre os campos */
+}
+
+.form-container .form-group label {
+    display: block; /* Força o label a ficar em sua própria linha */
+    font-weight: 700; /* Deixa o label em negrito */
+    margin-bottom: 0.5rem;
+    color: #343a40;
+}
+
+/* Garante que os campos de input do login peguem o estilo */
+.form-container .login-form input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.5rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Estilo para a mensagem de erro */
+.form-container .alert {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+}

@@ -21,6 +21,13 @@ Regra de Normalização de Marcas (para a chave "marca"):
 Regra de Classificação de Whey:
 - Se o usuário mencionar "concentrado", "isolado", "hidrolisado", "3w", "blend", ou "hipercalórico", adicione esses termos à "tags_de_busca".
 
+Regra de Normalização de Termos:
+- Independente de acentos, hífens ou pequenas variações, normalize os seguintes termos para as "tags_de_busca":
+- Se o usuário escrever "termogenico", "thermogenico" ou variações, a tag deve ser "termogênico".
+- Se o usuário escrever "pre treino", "pre-treino" ou "pré treino", a tag deve ser "pré-treino".
+- Trate variações no plural e singular da mesma forma (ex: "creatinas" deve virar a tag "creatina").
+
+
 Exemplos:
 
 - Input: "whey isolado da max até 150 reais"
