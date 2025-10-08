@@ -6,6 +6,12 @@ from google.cloud.firestore_v1.base_query import FieldFilter, And
 from ..inteligencia_artificial.services.gemini import analyze_user_query
 from unidecode import unidecode
 from .models import *
+from django.views.generic import *
+from django.contrib.auth.models import User
+from .forms import *
+from django.urls import reverse_lazy
+from .forms import CustomUserCreationForm
+from collections import Counter
 
 import re
 
@@ -17,30 +23,51 @@ def pagina_inicial(request):
 
     return render(request, "index.html")
 
-# def pagina_resultado(request):
-#     query = request.GET.get('q', '').strip()
-#     lista_de_suplementos = []
+def pagina_inicial(request):
+    contexto = {}
+    
+    # --- LÓGICA DE RECOMENDAÇÃO MOVIDA PARA CÁ ---
+    if request.user.is_authenticated:
+        usuario = request.user
+        historico = HistoricoBusca.objects.filter(usuario=usuario)[:50]
+        
+        recomendacoes = {}
+        if historico:
+            todas_as_palavras = []
+            palavras_ignoradas = ['de', 'da', 'do', 'para', 'com', 'a', 'o', 'e', 'em', 'whey', 'protein']
 
-#     if query:
-#         db = firestore.client()
-#         palavras_da_busca = query.lower().split()
-        
-#         colecao_ref = db.collection("suplementos")
-        
-#         for palavra in palavras_da_busca:
+            for item in historico:
+                palavras = re.findall(r'\b\w+\b', item.termo_busca.lower())
+                for palavra in palavras:
+                    if palavra not in palavras_ignoradas and not palavra.isdigit() and len(palavra) > 2:
+                        todas_as_palavras.append(palavra)
+            
+            contador = Counter(todas_as_palavras)
+            termos_principais = [termo for termo, contagem in contador.most_common(3)]
+            
+            for termo in termos_principais:
+                # Busca produtos que contenham o termo, formata e adiciona ao dicionário
+                produtos_qs = ProductResult.objects.filter(title__icontains=termo).order_by('?')[:4]
+                
+                if produtos_qs.exists():
+                    produtos_formatados = []
+                    for produto in produtos_qs:
+                        produtos_formatados.append({
+                            'id': produto.id,
+                            'nome': produto.title,
+                            'preco': produto.price,
+                            'imagem_url': produto.image_url,
+                            'link': produto.link,
+                            'rating': produto.rating,
+                            'marca_aprovada': produto.site.scraper_key in MARCAS_APROVADAS_ANVISA,
+                            'whey_type': classify_whey_type(produto.title)
+                        })
+                    recomendacoes[termo.capitalize()] = produtos_formatados
 
-#             campo_de_busca = f'tags_de_busca.tag_{palavra}'
-            
-#             colecao_ref = colecao_ref.where(field_path=campo_de_busca, op_string='==', value=True)
-            
-#         docs = colecao_ref.stream()
-        
-#         for suplemento_doc in docs:
-#             dados_suplemento = suplemento_doc.to_dict()
-#             dados_suplemento['id'] = suplemento_doc.id
-#             lista_de_suplementos.append(dados_suplemento)
-            
-#     return render(request, "resultados.html", {"dados": lista_de_suplementos, "query": query})
+        contexto['recomendacoes'] = recomendacoes
+    
+    return render(request, "index.html", contexto)
+
 
 def classify_whey_type(title):
     """
@@ -88,6 +115,12 @@ def pagina_resultado(request):
     sort_order = request.GET.get('sort', 'price_asc')
     
     contexto = {"query": query_original, "dados": []}
+
+    if request.user.is_authenticated and query_original:
+        HistoricoBusca.objects.create(
+            usuario=request.user,
+            termo_busca=query_original
+        )
     
     if not query_original:
         return render(request, "resultados.html", contexto)
@@ -151,7 +184,8 @@ def pagina_resultado(request):
     return render(request, "resultados.html", contexto)
 
 def faq_view(request):
-    return render(request, "faq.html")
+    perguntas_faq = Faq.objects.all()
+    return render(request, "faq.html", {'dados': perguntas_faq})
 
 
 def login_view(request):
@@ -172,16 +206,8 @@ def logout_view(request):
     return redirect('pagina_inicial')
 
 
-def teste_template(request):
-    db = firestore.client()
-    lista_de_suplementos = []
-    todos_os_suplementos = db.collection("suplementos").stream()
-    
-    for suplemento_doc in todos_os_suplementos:
-        dados_suplemento = suplemento_doc.to_dict()
-        
-        dados_suplemento['id'] = suplemento_doc.id
-        
-        lista_de_suplementos.append(dados_suplemento)
-        
-    return render(request, "teste.html", {"dados": lista_de_suplementos})
+class criarConta(CreateView):
+    model = User
+    form_class = CustomUserCreationForm
+    template_name = 'criar_conta.html'
+    success_url = reverse_lazy('pagina_inicial')

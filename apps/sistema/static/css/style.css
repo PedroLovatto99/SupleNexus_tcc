@@ -280,3 +280,80 @@ header {
     font-weight: 600;
     color: #343a40;
 }
+
+/* --- Estilos para Páginas de Formulário (Login, Cadastro, etc.) --- */
+
+.form-container {
+    max-width: 500px;
+    margin: 4rem auto;
+    padding: 2.5rem;
+    background-color: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.1);
+}
+
+.form-container h1 {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-weight: 600;
+}
+
+.form-container table {
+    width: 100%;
+}
+
+.form-container table th,
+.form-container table td {
+    display: block;
+    padding: 0;
+}
+
+.form-container table th {
+    /* MUDANÇA 1: Deixando o label mais forte (bold) */
+    font-weight: 700; 
+    margin-bottom: 0.5rem;
+    color: #343a40;
+}
+
+.form-container table td {
+    /* Espaço padrão entre os campos */
+    margin-bottom: 2rem; 
+}
+
+/* MUDANÇA 2: Adicionando mais espaço APENAS após o primeiro campo (E-mail) */
+.form-container table tr:first-child td {
+    margin-bottom: 3rem; /* Espaço maior */
+}
+
+.form-container .helptext {
+    display: block;
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.form-container input[type="text"],
+.form-container input[type="email"],
+.form-container input[type="password"] {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.5rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-container input:focus {
+    outline: none;
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 3px rgba(103, 158, 62, 0.2);
+}
+
+.form-container .btn {
+    width: 100%;
+    padding: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    background-color: var(--primary-green);
+    border: none;
+}

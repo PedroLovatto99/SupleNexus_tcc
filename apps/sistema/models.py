@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 
 class Site(models.Model):
@@ -9,6 +10,11 @@ class Site(models.Model):
 
     def __str__(self):
         return self.name
+    
+    class Meta:
+        verbose_name = "Site"
+        verbose_name_plural = "Sites"
+
     
 class ProductResult(models.Model):
     site = models.ForeignKey(Site, on_delete=models.CASCADE)
@@ -25,3 +31,27 @@ class ProductResult(models.Model):
 
     class Meta:
         ordering = ['price']
+
+
+class Faq(models.Model):
+    titulo = models.CharField(max_length=500, verbose_name="Título")
+    texto = models.CharField()
+
+    def __str__(self):
+        return self.titulo
+    
+    class Meta:
+        verbose_name = "Faq"
+
+class HistoricoBusca(models.Model):
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Usuário")
+    termo_busca = models.CharField(max_length=255, verbose_name="Pesquisa do usuário")
+    data_busca = models.DateTimeField(auto_now=True, verbose_name="Data de busca")
+
+    def __str__(self):
+        return f"{self.usuario.username} buscou por '{self.termo_busca}'"
+    
+    class Meta:
+        verbose_name = "Histórico de Busca"
+        verbose_name_plural = "Históricos de Busca"
+        ordering = ['-data_busca']

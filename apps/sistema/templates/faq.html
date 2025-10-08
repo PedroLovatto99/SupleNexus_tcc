@@ -2,8 +2,6 @@
 {% load static %}
 
 {% block content %}
-
-
 <div class="container py-5">
     <div class="row">
         <div class="col-lg-9 mx-auto">
@@ -14,266 +12,21 @@
             </div>
 
             <div class="accordion" id="faqAccordion">
-
+                {% for dado in dados %}
                 <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingOne">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
-                            1. O que são suplementos alimentares?
+                    <h2 class="accordion-header" id="heading-{{ dado.id }}">
+                        
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ dado.id }}" aria-expanded="false" aria-controls="collapse-{{ dado.id }}">
+                            {{ forloop.counter }}. {{ dado.titulo }}
                         </button>
                     </h2>
-                    <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                    <div id="collapse-{{ dado.id }}" class="accordion-collapse collapse" aria-labelledby="heading-{{ dado.id }}" data-bs-parent="#faqAccordion">
                         <div class="accordion-body">
-                            Suplementos alimentares são produtos destinados a complementar a alimentação. Eles fornecem nutrientes como vitaminas, minerais, fibras, aminoácidos ou proteínas que podem estar em falta na sua dieta ou que são necessários em maior quantidade devido a um objetivo específico, como a prática de atividades físicas intensas. Eles não substituem uma refeição.
+                            {{ dado.texto|safe }}
                         </div>
                     </div>
                 </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingTwo">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                            2. Eu realmente preciso de suplementos?
-                        </button>
-                    </h2>
-                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            Nem todo mundo precisa. A base de um estilo de vida saudável é sempre uma alimentação balanceada e a prática regular de exercícios. Os suplementos funcionam como um apoio para atingir metas específicas ou para preencher lacunas nutricionais que a sua dieta sozinha não consegue suprir.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingThree">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                            3. Como escolher o suplemento certo para começar?
-                        </button>
-                    </h2>
-                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            A melhor maneira de começar é seguir três passos simples:
-                            <ul>
-                                <li><strong>Defina seu objetivo:</strong> Você quer mais energia para treinar? Melhorar a recuperação muscular? Ou apenas complementar sua saúde geral?</li>
-                                <li><strong>Avalie sua alimentação:</strong> Tente observar se sua dieta já é rica nos nutrientes que você busca.</li>
-                                <li><strong>Consulte um profissional:</strong> Um médico ou nutricionista é a pessoa mais indicada para avaliar suas necessidades e indicar se um suplemento é adequado para você, além de orientar sobre o produto correto.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingFour">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-                            4. Suplementos substituem uma alimentação saudável?
-                        </button>
-                    </h2>
-                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            <strong>Não, de forma alguma.</strong> Pense nos suplementos como a "cereja do bolo", não o bolo em si. A sua principal fonte de nutrientes deve ser sempre uma dieta variada e rica em alimentos naturais como frutas, vegetais, grãos integrais e proteínas magras.
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingFive">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
-                            5. Que tipo de suplemento pode me ajudar a ter mais energia durante os treinos?
-                        </button>
-                    </h2>
-                    <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            <ul>
-                                <li><strong>Cafeína:</strong> É um estimulante conhecido que pode ajudar a aumentar o foco, a energia e a disposição. É encontrada em muitos suplementos "pré-treino".</li>
-                                <li><strong>Creatina:</strong> É um dos suplementos mais estudados. Ela ajuda a fornecer energia rápida para os músculos durante exercícios de alta intensidade e curta duração, como musculação e sprints. Geralmente, seu efeito é notado com o uso contínuo, não apenas no dia em que é consumida.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingSix">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
-                            6. O que posso usar para ajudar na recuperação dos músculos após o treino?
-                        </button>
-                    </h2>
-                    <div id="collapseSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            <ul>
-                                <li><strong>Whey Protein (Proteína do Soro do Leite):</strong> É uma fonte de proteína de alta qualidade e rápida absorção. É muito popular para ser consumida após os treinos, pois ajuda a fornecer os "tijolos" (aminoácidos) necessários para a reparação e construção muscular.</li>
-                                <li><strong>BCAAs (Aminoácidos de Cadeia Ramificada):</strong> São três aminoácidos essenciais (leucina, isoleucina e valina) que desempenham um papel importante na síntese de proteínas musculares. Muitas vezes, já estão presentes em boas quantidades no Whey Protein.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingEleven">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEleven" aria-expanded="false" aria-controls="collapseEleven">
-                            7. Qual a diferença entre Whey Protein Concentrado, Isolado e Hidrolisado?
-                        </button>
-                    </h2>
-                    <div id="collapseEleven" class="accordion-collapse collapse" aria-labelledby="headingEleven" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            É uma ótima pergunta! A diferença principal está no nível de filtragem e processamento da proteína:
-                            <ul>
-                                <li><strong>Concentrado:</strong> É a forma mais comum e com melhor custo-benefício. Passa por uma filtragem básica, mantendo um pouco de carboidratos (lactose) e gorduras.</li>
-                                <li><strong>Isolado:</strong> Passa por uma filtragem mais rigorosa, que remove a maior parte da lactose e da gordura. O resultado é uma concentração maior de proteína por dose. É uma boa opção para quem tem intolerância à lactose.</li>
-                                <li><strong>Hidrolisado:</strong> É a forma mais processada, onde a proteína é "pré-digerida". Isso torna sua absorção pelo corpo a mais rápida de todas. Geralmente, tem um custo mais elevado.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingEight">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEight" aria-expanded="false" aria-controls="collapseEight">
-                            8. Como devo ler o rótulo de um suplemento?
-                        </button>
-                    </h2>
-                    <div id="collapseEight" class="accordion-collapse collapse" aria-labelledby="headingEight" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            Preste atenção em três coisas principais:
-                            <ul>
-                                <li><strong>Lista de ingredientes:</strong> Veja o que o produto contém.</li>
-                                <li><strong>Tabela nutricional:</strong> Verifique a quantidade de cada nutriente por porção ("dose" ou "porção").</li>
-                                <li><strong>Instruções de uso:</strong> Siga as recomendações do fabricante sobre como e quando consumir.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingNine">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNine" aria-expanded="false" aria-controls="collapseNine">
-                            9. Preciso tomar suplementos todos os dias ou só quando treino?
-                        </button>
-                    </h2>
-                    <div id="collapseNine" class="accordion-collapse collapse" aria-labelledby="headingNine" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            Isso depende do suplemento. Produtos como o Whey Protein são mais comuns após o treino, enquanto a Creatina e os multivitamínicos geralmente requerem uso contínuo (diário) para apresentarem melhores resultados. A orientação profissional e as instruções do rótulo são seus melhores guias.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingTen">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTen" aria-expanded="false" aria-controls="collapseTen">
-                            10. Suplementos são seguros?
-                        </button>
-                    </h2>
-                    <div id="collapseTen" class="accordion-collapse collapse" aria-labelledby="headingTen" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            Quando comprados de marcas confiáveis e usados de acordo com a orientação profissional, os suplementos são geralmente seguros para a maioria das pessoas. Evite produtos de origem duvidosa e desconfie de promessas milagrosas. No Brasil, verifique se o produto é regularizado pela ANVISA.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingTwelve">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwelve" aria-expanded="false" aria-controls="collapseTwelve">
-                            11. Suplementos funcionam mesmo se eu não treinar?
-                        </button>
-                    </h2>
-                    <div id="collapseTwelve" class="accordion-collapse collapse" aria-labelledby="headingTwelve" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            Esta é uma dúvida fundamental. Suplementos como proteínas e creatina são mais eficazes quando combinados com o estímulo do exercício físico. Eles agem como "ferramentas" para ajudar na recuperação e no ganho de desempenho gerado pelo treino. Consumir um suplemento de proteína sem treinar, por exemplo, apenas adicionará mais calorias à sua dieta, sem o benefício da reconstrução muscular. A base de tudo é sempre o treino e a dieta.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingThirteen">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThirteen" aria-expanded="false" aria-controls="collapseThirteen">
-                            12. Vou perder meus resultados se parar de tomar suplementos?
-                        </button>
-                    </h2>
-                    <div id="collapseThirteen" class="accordion-collapse collapse" aria-labelledby="headingThirteen" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            Não necessariamente. Lembre-se que os suplementos são um complemento. Seus resultados (massa muscular, força, etc.) são mantidos principalmente pela consistência nos treinos e por uma alimentação adequada. Se você parar de suplementar, mas continuar treinando e comendo bem para suprir suas necessidades nutricionais, você conseguirá manter a maior parte dos seus resultados.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingFourteen">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFourteen" aria-expanded="false" aria-controls="collapseFourteen">
-                            13. O que é um "pré-treino" e eu preciso de um?
-                        </button>
-                    </h2>
-                    <div id="collapseFourteen" class="accordion-collapse collapse" aria-labelledby="headingFourteen" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            "Pré-treino" é uma categoria de suplementos que mistura vários ingredientes (como cafeína, aminoácidos e outras substâncias) com o objetivo de aumentar a energia, o foco e a disposição para a atividade física. Eles não são essenciais, especialmente para iniciantes. Um café preto ou uma refeição leve com carboidratos antes do treino podem oferecer a energia necessária. Pré-treinos são ferramentas mais avançadas e devem ser usados com cautela e, idealmente, com orientação profissional.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingFifteen">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFifteen" aria-expanded="false" aria-controls="collapseFifteen">
-                            14. Posso tomar mais do que a dose recomendada no rótulo?
-                        </button>
-                    </h2>
-                    <div id="collapseFifteen" class="accordion-collapse collapse" aria-labelledby="headingFifteen" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            <strong>Não é recomendado.</strong> A dose sugerida pelo fabricante é baseada em estudos de segurança e eficácia para a população geral. Tomar doses maiores sem orientação de um médico ou nutricionista não garante melhores resultados e pode aumentar o risco de efeitos colacionais ou sobrecarregar seu corpo desnecessariamente. Siga sempre a recomendação do rótulo ou do profissional que o acompanha.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingSixteen">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSixteen" aria-expanded="false" aria-controls="collapseSixteen">
-                            15. Existem boas fontes de proteína para quem é vegano ou intolerante à lactose?
-                        </button>
-                    </h2>
-                    <div id="collapseSixteen" class="accordion-collapse collapse" aria-labelledby="headingSixteen" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            Sim, com certeza! O mercado de suplementos evoluiu muito. Para quem não consome derivados do leite, existem excelentes alternativas:
-                            <ul>
-                                <li><strong>Proteínas Veganas:</strong> São feitas a partir de fontes vegetais como ervilha, arroz, soja ou um blend (mistura) delas. Elas também fornecem um perfil completo de aminoácidos para a recuperação muscular.</li>
-                                <li><strong>Proteína da Carne:</strong> É uma opção para intolerantes à lactose que não são vegetarianos. Ela é isolada e hidrolisada a partir da carne bovina.</li>
-                                <li><strong>Albumina:</strong> É a proteína extraída da clara do ovo, outra alternativa sem lactose.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingSeventeen">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSeventeen" aria-expanded="false" aria-controls="collapseSeventeen">
-                            16. Como devo armazenar meus suplementos em pó?
-                        </button>
-                    </h2>
-                    <div id="collapseSeventeen" class="accordion-collapse collapse" aria-labelledby="headingSeventeen" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            O armazenamento correto é crucial para manter a qualidade do produto. A regra principal é manter os potes bem fechados, em um local fresco, seco e longe da luz solar direta. Evite guardar em armários em cima do fogão ou em banheiros, pois a umidade e o calor podem fazer o pó empedrar e degradar os nutrientes. A despensa ou um armário de cozinha seco são locais ideais.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingEighteen">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEighteen" aria-expanded="false" aria-controls="collapseEighteen">
-                            17. O que é o selo Creapure® que vejo em algumas creatinas?
-                        </button>
-                    </h2>
-                    <div id="collapseEighteen" class="accordion-collapse collapse" aria-labelledby="headingEighteen" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            O selo Creapure® é uma certificação de qualidade para a creatina monohidratada. Ele garante que a matéria-prima foi produzida na Alemanha pela empresa AlzChem Trostberg GmbH sob rigorosos processos de fabricação e controle de qualidade, resultando em um produto de altíssima pureza, livre de impurezas. Quando você vê o selo Creapure® em um produto, significa que a marca utilizou essa matéria-prima premium, que é considerada por muitos como o padrão-ouro de qualidade para creatina no mercado mundial.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingNineteen">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNineteen" aria-expanded="false" aria-controls="collapseNineteen">
-                            18. O que é um Hipercalórico? É o mesmo que Whey Protein?
-                        </button>
-                    </h2>
-                    <div id="collapseNineteen" class="accordion-collapse collapse" aria-labelledby="headingNineteen" data-bs-parent="#faqAccordion">
-                        <div class="accordion-body">
-                            Não, eles são diferentes. A principal característica de um hipercalórico é que ele possui uma alta concentração de <strong>carboidratos</strong>, geralmente em uma proporção maior que a de proteínas na tabela nutricional. Enquanto o Whey Protein é focado em fornecer principalmente proteína de alta qualidade para a recuperação muscular, o hipercalórico é como uma "refeição em pó", fornecendo uma grande quantidade de calorias totais (proteínas + muitos carboidratos) para ajudar a atingir um superávit calórico. É ideal para pessoas com dificuldade em ganhar peso ou que têm um gasto calórico muito alto.
-                        </div>
-                    </div>
-                </div>
+                {% endfor %}
 
                 <div class="mt-5">
                     <p class="text-muted "><strong>Fonte (prompt de geração no Gemini):</strong></p>
@@ -281,10 +34,9 @@
                         Crie um FAQ sobre suplementos alimentares voltados para iniciantes, com informações gerais e orientações úteis, sem recomendações médicas. O FAQ deve incluir perguntas comuns que iniciantes podem ter sobre como começar a usar suplementos, tipos de suplementos para energia, recuperação e saúde geral, e como eles podem apoiar um estilo de vida saudável e ativo. Evite qualquer menção a condições médicas específicas ou conselhos personalizados. Lembre-se de que o público--alvo são pessoas que estão iniciando sua jornada no uso de suplementos e buscam orientação básica e acessível.
                     </blockquote>
                 </div>
+                
             </div>
         </div>
     </div>
 </div>
 {% endblock %}
-
-agora coloca no lugar dessa fonte q está aí, coloque o meu nome como autor: Pedro Henrique

@@ -31,9 +31,11 @@
                         </li>
                         {% if user.is_authenticated %}
                             <li class="nav-item"><a class="nav-link fw-bold" href="#">Olá, {{ user.username }}</a></li>
-                            <li class="nav-item"><a class="nav-link fw-bold" href="{% url 'logout' %}">SAIR</a></li>
+                            <li class="nav-item"><a class="nav-link fw-bold" href="{% url 'logout' %}">Sair</a></li>
                         {% else %}
-                            {% endif %}
+                            <li class="nav-item"><a class="nav-link fw-bold" href="{% url 'criar_usuario' %}">Criar conta</a></li>
+                            <li class="nav-item"><a class="nav-link fw-bold" href="{% url 'login' %}">Login</a></li>
+                        {% endif %}
                     </ul>
                 </div>
             </div>
