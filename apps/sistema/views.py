@@ -224,11 +224,8 @@ def criar_alerta_view(request):
         if not product_id or not preco_desejado:
             return JsonResponse({'success': False, 'message': 'Dados incompletos.'}, status=400)
 
-        # Verifica se o produto existe
         produto = ProductResult.objects.get(id=product_id)
         
-        # Cria ou atualiza o alerta para este usuário e produto
-        # Isso impede que o usuário crie múltiplos alertas para o mesmo item
         alerta, criado = Alerta.objects.update_or_create(
             usuario=usuario,
             produto_alerta=produto,

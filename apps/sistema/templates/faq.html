@@ -5,11 +5,16 @@
 <div class="container py-5">
     <div class="row">
         <div class="col-lg-9 mx-auto">
-
+            
             <div class="text-center mb-5">
+                            <button onclick="history.back()" class="btn btn-sm ms-2 legend-trigger-btn mb-3">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </button>
                 <h1 class="display-5 fw-bold text-dark">Frequently Asked Questions</h1>
                 <p class="lead text-muted">Tire suas dúvidas sobre suplementos e como eles podem apoiar seu estilo de vida.</p>
             </div>
+
+
 
             <div class="accordion" id="faqAccordion">
                 {% for dado in dados %}

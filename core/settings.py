@@ -80,20 +80,20 @@ DATABASES = {
 CELERY_BEAT_SCHEDULE = {
     'processo_max': {
         'task': 'apps.sistema.tasks.rodar_processo_max',
-        'schedule': crontab(hour=15, minute=46),
+        'schedule': crontab(hour=19, minute=30),
     },
     'processo_growth': {
         'task': 'apps.sistema.tasks.rodar_processo_growth',
-        'schedule': crontab(hour=15, minute=49),
+        'schedule': crontab(hour=19, minute=32),
     },
 
     'processo_darklab': {
         'task': 'apps.sistema.tasks.rodar_processo_darklab',
-        'schedule': crontab(hour=15, minute=52),
+        'schedule': crontab(hour=19, minute=34),
     },
     'processo_integralmedica': {
         'task': 'apps.sistema.tasks.rodar_processo_integralmedica',
-        'schedule': crontab(hour=15, minute=54),
+        'schedule': crontab(hour=19, minute=35),
     },
 
 }
@@ -157,3 +157,10 @@ GEMINI_KEY = os.getenv("GEMINI_KEY")
 AUTH2_DOMAIN = os.environ.get("AUTH2_CLIENT_SECRET")
 AUTH2_CLIENT_ID = os.environ.get("AUTH2_CLIENT_SECRET")
 AUTH2_CLIENT_SECRET = os.environ.get("AUTH2_CLIENT_SECRET")
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'  
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.environ.get("EMAIL")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_PASSWORD")

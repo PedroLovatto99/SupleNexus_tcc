@@ -5,8 +5,6 @@ import time
 import re
 from urllib.parse import urljoin
 
-SCRAPINGBEE_KEY = 'I1W5ZETRTHU7GSEJITRYVKXVKQV349ZONR4RB5HRH4GRSNESFVBFJVK3J9USNT1KEG03U2BV035J2AM8' # colocar no arquivo .env depois
-
 def playwright_soup_scraping(url, selectors):
     all_products = []
     try:
@@ -73,6 +71,3 @@ def playwright_soup_scraping(url, selectors):
         print(f"Ocorreu um erro inesperado durante o scraping: {e}")
 
     return all_products
-
-def scrapingbee_scrap():
-    pass

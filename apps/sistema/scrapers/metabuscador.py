@@ -1,10 +1,13 @@
-from ..models import Site, ProductResult
+from ..models import Site, ProductResult, Alerta
 from .scrapers import search_max_titanium, search_growth, search_darklab, search_integralmedica
 from firebase_admin import firestore
 from firebase_admin.exceptions import FirebaseError
 from unidecode import unidecode
 import re
-from urllib.parse import urljoin
+from ..models import Alerta
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
+from django.utils.html import strip_tags
 
 CATEGORIAS_DE_BUSCA = [
     "creatina",
@@ -37,7 +40,7 @@ def salvar_dados_no_banco_local(dados_coletados, scraper_key, query):
                     print(f"Aviso: Preço inválido ('{preco_texto}') encontrado. Usando R$0.00.")
                     preco_final = 0.0
             
-            ProductResult.objects.update_or_create(
+            produto_obj, criado = ProductResult.objects.update_or_create(
                 site=site_obj,
                 title=produto_data.get('name'),
                 defaults={
@@ -47,11 +50,17 @@ def salvar_dados_no_banco_local(dados_coletados, scraper_key, query):
                     'image_url': produto_data.get('image_url'),
                 }
             )
+            
+            if produto_obj.price > 0: # Só verifica se o preço for válido
+                verificar_e_enviar_alertas(produto_obj)
+
             count += 1
+
             print("##################### 3° VERIFICAÇÃO   ##########################")
         print(f"-> Sucesso! {count} produtos de '{scraper_key}' para a busca '{query}' foram salvos/atualizados.")
 
         salvar_no_firebase(dados_coletados, scraper_key)
+
 
     except Site.DoesNotExist:
         print(f"ERRO: Site com a chave '{scraper_key}' não encontrado.")
@@ -130,3 +139,74 @@ def salvar_no_firebase(dados_coletados, scraper_key):
         print(f"-> ERRO de Firebase ao sincronizar '{scraper_key}': {fe}")
     except Exception as e:
         print(f"-> ERRO inesperado ao sincronizar '{scraper_key}': {e}")
+
+
+def verificar_e_enviar_alertas(produto_atualizado):
+    """
+    Verifica se existem alertas para um determinado produto cujo preço foi atingido
+    e envia os e-mails de notificação. VERSÃO DE DEBUG.
+    """
+    print(f"\n--- INICIANDO VERIFICAÇÃO DE ALERTA PARA O PRODUTO ID: {produto_atualizado.id} ---")
+    print(f"Produto: '{produto_atualizado.title}', Preço Atual: R$ {produto_atualizado.price}")
+
+    alertas_para_enviar = Alerta.objects.filter(
+        produto_alerta=produto_atualizado,
+        preco_alerta__gte=produto_atualizado.price
+    )
+
+    if not alertas_para_enviar.exists():
+        print("--- Nenhum alerta encontrado para este produto/preço. Finalizando verificação. ---")
+        return
+
+    print(f"--- Encontrados {alertas_para_enviar.count()} alertas de preço para este produto! ---")
+
+    for alerta in alertas_para_enviar:
+        usuario = alerta.usuario
+        print(f"\nProcessando Alerta ID: {alerta.id} | Preço Desejado: R$ {alerta.preco_alerta}")
+        print(f"Usuário do Alerta: {usuario.username} (ID: {usuario.id})")
+        
+        # O PRINT MAIS IMPORTANTE: Vamos verificar o e-mail e seu tipo
+        print(f"VERIFICANDO E-MAIL: O e-mail do usuário é '{usuario.email}' e o tipo é {type(usuario.email)}")
+
+        if not usuario.email:
+            print("!!! PROBLEMA: O campo de e-mail do usuário está vazio! Pulando envio para este alerta.")
+            continue # Pula para o próximo alerta no loop
+
+        subject = f"Alerta de Preço Atingido: {produto_atualizado.title}"
+        plain_message = f"""
+Olá, {usuario.username}!
+
+Ótima notícia! O produto que você está monitorando atingiu o preço desejado.
+
+Produto: {produto_atualizado.title}
+Preço Desejado: R$ {alerta.preco_alerta}
+Preço Atual: R$ {produto_atualizado.price}
+
+Aproveite a oferta acessando o link: {produto_atualizado.link}
+
+Atenciosamente,
+Equipe Suplenexus
+"""
+
+        try:
+            print("Tentando chamar a função send_mail...")
+            send_mail(
+                subject,
+                plain_message,
+                None,
+                [usuario.email],
+                fail_silently=False,
+            )
+            print(f"SUCESSO! E-mail de alerta enviado para {usuario.email}")
+            
+            alerta.delete()
+            print(f"Alerta ID: {alerta.id} foi deletado com sucesso.")
+
+        except Exception as e:
+            # Este bloco agora nos dará o erro exato se o envio falhar
+            print(f"\n!!!!!! ERRO CRÍTICO AO ENVIAR E-MAIL !!!!!!")
+            print(f"Destinatário: {usuario.email}")
+            print(f"Tipo de Exceção: {type(e).__name__}")
+            print(f"Mensagem da Exceção: {e}")
+            print("O alerta NÃO foi deletado para que se possa tentar novamente.")
+            print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n")
