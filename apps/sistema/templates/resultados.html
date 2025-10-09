@@ -12,9 +12,13 @@
             <hr>
         </div>
     </div>
-
     <div class="row mb-4 pb-3 align-items-center border-bottom">
+        
         <div class="col-md-8">
+            <button onclick="history.back()" class="btn btn-outline-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </button>
+            
             {% if query %}
                 <h1 class="display-5 text-dark fw-light">Resultados para: <span class="fw-bold text-dark">{{ query }}</span></h1>
             {% else %}
@@ -74,10 +78,19 @@
                         </div>
                         {% endif %}
                     </div>
+                    <div class="position-absolute top-0 end-0 m-2 d-flex flex-column gap-2" style="z-index: 10;">
 
-                    <button class="btn btn-light btn-sm position-absolute top-0 end-0 m-2 pin-button rounded-circle" data-product-id="{{ dado.id }}" title="Fixar para comparar" style="z-index: 10;">
-                        <i class="bi bi-pin-angle"></i>
+                    <button class="btn btn-light btn-sm pin-button rounded-circle" data-product-id="{{ dado.id }}" title="Fixar para comparar">
+                        <i class="bi bi-pin-angle fs-5"></i>
                     </button>
+                    
+                    {% if user.is_authenticated %}
+                    <button class="btn btn-light btn-sm alert-button bi-button rounded-circle" data-product-id="{{ dado.id }}" title="Criar alerta de preço">
+                        <i class="bi bi-bell fs-5"></i>
+                    </button>
+                    {% endif %}
+
+                    </div>
                     
                     <a {% if dado.link %}href="{{ dado.link }}" target="_blank"{% endif %} class="product-image-link d-inline-block">
                         <div class="text-center p-3">
@@ -166,6 +179,30 @@
                         <span class="ms-3">Whey Protein Hidrolisado (WPH) ou 3W.</span>
                     </li>
                 </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="alertModalLabel">Criar Alerta de Preço</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Você será notificado por e-mail quando o produto <strong id="alert-product-name"></strong> atingir o preço desejado.</p>
+                <form id="alert-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" id="alert-product-id">
+                    
+                    <div class="input-group mb-3">
+                        <span class="input-group-text">R$</span>
+                        <input type="number" name="preco_desejado" class="form-control" placeholder="Digite o preço" step="0.01" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">Salvar Alerta</button>
+                </form>
             </div>
         </div>
     </div>

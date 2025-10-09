@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import pagina_inicial, pagina_resultado, faq_view, login_view, logout_view, criarConta
+from .views import pagina_inicial, pagina_resultado, faq_view, login_view, logout_view, criarConta, criar_alerta_view
 
 urlpatterns = [
     path("", pagina_inicial, name="pagina_inicial"),
@@ -8,5 +8,6 @@ urlpatterns = [
     path("login/", login_view, name='login'), 
     path("logout/", logout_view, name='logout'),
     path("registrar/", criarConta.as_view(), name="criar_usuario"),
+    path("criar-alerta/", criar_alerta_view, name="criar_alerta"),
 ]
 

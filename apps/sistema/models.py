@@ -55,3 +55,15 @@ class HistoricoBusca(models.Model):
         verbose_name = "Histórico de Busca"
         verbose_name_plural = "Históricos de Busca"
         ordering = ['-data_busca']
+
+class Alerta(models.Model):
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Usuário")
+    produto_alerta = models.ForeignKey(ProductResult, on_delete=models.CASCADE, verbose_name="Produto")
+    preco_alerta = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Preço para o alerta")
+
+    def __str__(self):
+        return f"alerta do usuário {self.usuario}"
+
+    class Meta:
+        verbose_name = "Alerta"
+        verbose_name_plural = "Alertas"

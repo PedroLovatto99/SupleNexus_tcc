@@ -23,17 +23,25 @@
                     <div id="collapse-{{ dado.id }}" class="accordion-collapse collapse" aria-labelledby="heading-{{ dado.id }}" data-bs-parent="#faqAccordion">
                         <div class="accordion-body">
                             {{ dado.texto|safe }}
+                            <br><br>
+                            <p class="text-muted "><strong>Fonte: Gerado por um prompt no Gemini</strong></p>
+                            <blockquote class="blockquote small fst-italic bg-light p-3 rounded border-start border-4 border-secondary">"Crie um FAQ sobre 
+                                suplementos alimentares voltados para iniciantes, com informações gerais e orientações úteis, 
+                                sem recomendações médicas. O FAQ deve incluir perguntas comuns que iniciantes podem ter sobre como começar a usar 
+                                suplementos, tipos de suplementos para energia, recuperação e saúde geral, e como eles podem apoiar um estilo de vida saudável 
+                                e ativo. Evite qualquer menção a condições médicas específicas ou conselhos personalizados. Lembre-se de que o público--alvo são 
+                                pessoas que estão iniciando sua jornada no uso de suplementos e buscam orientação básica e acessível."</blockquote>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
 
-                <div class="mt-5">
+                <!-- <div class="mt-5">
                     <p class="text-muted "><strong>Fonte (prompt de geração no Gemini):</strong></p>
                     <blockquote class="blockquote small fst-italic bg-light p-3 rounded border-start border-4 border-secondary">
                         Crie um FAQ sobre suplementos alimentares voltados para iniciantes, com informações gerais e orientações úteis, sem recomendações médicas. O FAQ deve incluir perguntas comuns que iniciantes podem ter sobre como começar a usar suplementos, tipos de suplementos para energia, recuperação e saúde geral, e como eles podem apoiar um estilo de vida saudável e ativo. Evite qualquer menção a condições médicas específicas ou conselhos personalizados. Lembre-se de que o público--alvo são pessoas que estão iniciando sua jornada no uso de suplementos e buscam orientação básica e acessível.
                     </blockquote>
-                </div>
+                </div> -->
                 
             </div>
         </div>

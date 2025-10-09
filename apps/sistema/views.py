@@ -1,10 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm
-from firebase_admin import firestore
-from google.cloud.firestore_v1.base_query import FieldFilter, And
 from ..inteligencia_artificial.services.gemini import analyze_user_query
-from unidecode import unidecode
 from .models import *
 from django.views.generic import *
 from django.contrib.auth.models import User
@@ -12,6 +9,9 @@ from .forms import *
 from django.urls import reverse_lazy
 from .forms import CustomUserCreationForm
 from collections import Counter
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
 
 import re
 
@@ -212,3 +212,33 @@ class criarConta(CreateView):
     form_class = CustomUserCreationForm
     template_name = 'criar_conta.html'
     success_url = reverse_lazy('pagina_inicial')
+
+@login_required
+@require_POST # Garante que esta view só aceita requisições POST
+def criar_alerta_view(request):
+    try:
+        product_id = request.POST.get('product_id')
+        preco_desejado = request.POST.get('preco_desejado')
+        usuario = request.user
+
+        if not product_id or not preco_desejado:
+            return JsonResponse({'success': False, 'message': 'Dados incompletos.'}, status=400)
+
+        # Verifica se o produto existe
+        produto = ProductResult.objects.get(id=product_id)
+        
+        # Cria ou atualiza o alerta para este usuário e produto
+        # Isso impede que o usuário crie múltiplos alertas para o mesmo item
+        alerta, criado = Alerta.objects.update_or_create(
+            usuario=usuario,
+            produto_alerta=produto,
+            defaults={'preco_alerta': preco_desejado}
+        )
+        
+        mensagem = "Alerta criado com sucesso!" if criado else "Alerta atualizado com sucesso!"
+        return JsonResponse({'success': True, 'message': mensagem})
+
+    except ProductResult.DoesNotExist:
+        return JsonResponse({'success': False, 'message': 'Produto não encontrado.'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)

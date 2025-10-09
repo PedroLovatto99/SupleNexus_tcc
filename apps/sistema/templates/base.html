@@ -246,6 +246,68 @@
             });
         }
     });
+
+    const alertModalElement = document.getElementById('alertModal');
+const alertModal = new bootstrap.Modal(alertModalElement);
+
+// Elementos do modal que vamos preencher dinamicamente
+const alertProductName = document.getElementById('alert-product-name');
+const alertProductIdInput = document.getElementById('alert-product-id');
+const alertForm = document.getElementById('alert-form');
+
+document.body.addEventListener('click', function(event) {
+    const alertButton = event.target.closest('.alert-button'); // Usamos uma nova classe 'alert-button'
+    
+    if (alertButton) {
+        // Pega o ID do produto a partir do botão clicado
+        const productId = alertButton.dataset.productId;
+        
+        // Pega os dados completos do produto do <script> json na página
+        try {
+            const productData = JSON.parse(document.getElementById(productId).textContent);
+            
+            // Preenche o modal com os dados do produto
+            alertProductName.textContent = productData.nome;
+            alertProductIdInput.value = productData.id;
+            
+            // Abre o modal
+            alertModal.show();
+        } catch(e) {
+            console.error("Não foi possível encontrar os dados do produto para o alerta.", e);
+            alert('Ocorreu um erro ao tentar criar o alerta.');
+        }
+    }
+});
+
+// Evento de envio do formulário do modal
+alertForm.addEventListener('submit', function(event) {
+    event.preventDefault(); // Impede o recarregamento da página
+    
+    const formData = new FormData(alertForm);
+    
+    // Envia os dados para a view do Django
+    fetch("{% url 'criar_alerta' %}", { // Precisaremos criar esta URL
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message); // Exibe "Alerta criado com sucesso!"
+            alertModal.hide(); // Fecha o modal
+        } else {
+            alert('Erro: ' + data.message); // Exibe a mensagem de erro
+        }
+    })
+    .catch(error => {
+        console.error('Erro na requisição:', error);
+        alert('Ocorreu um erro de comunicação. Tente novamente.');
+    });
+});
     </script>
+    
 </body>
 </html>

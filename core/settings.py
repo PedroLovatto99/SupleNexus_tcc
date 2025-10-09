@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'apps.inteligencia_artificial',
     'django_celery_results',
     'django_celery_beat',
+    'oauth2_provider',
 ]
 
 MIDDLEWARE = [
@@ -152,3 +153,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 GEMINI_KEY = os.getenv("GEMINI_KEY")
+
+AUTH2_DOMAIN = os.environ.get("AUTH2_CLIENT_SECRET")
+AUTH2_CLIENT_ID = os.environ.get("AUTH2_CLIENT_SECRET")
+AUTH2_CLIENT_SECRET = os.environ.get("AUTH2_CLIENT_SECRET")
