@@ -12,6 +12,7 @@ from collections import Counter
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
 
 import re
 
@@ -178,7 +179,7 @@ def pagina_resultado(request):
             'link': produto.link,
             'rating': produto.rating,
             'marca_aprovada': marca_aprovada,
-            'whey_type': whey_type  # Adiciona o tipo de whey ao dicionário
+            'whey_type': whey_type
         })
 
     contexto["dados"] = dados_formatados
@@ -212,6 +213,29 @@ class criarConta(CreateView):
     form_class = CustomUserCreationForm
     template_name = 'criar_conta.html'
     success_url = reverse_lazy('pagina_inicial')
+
+
+@login_required
+def perfil(request):
+
+    alertas_do_usuario = Alerta.objects.filter(usuario=request.user).order_by('produto_alerta__title')
+    
+    contexto = {
+        'alertas': alertas_do_usuario
+    }
+    return render(request, 'perfil.html', contexto)
+
+@login_required
+def excluir_alerta(request, alerta_id):
+
+    alerta = get_object_or_404(Alerta, id=alerta_id, usuario=request.user)
+    
+    if request.method == 'POST':
+        alerta.delete()
+        return redirect('pagina_perfil')
+    
+    return redirect('pagina_perfil')
+
 
 @login_required
 @require_POST # Garante que esta view só aceita requisições POST

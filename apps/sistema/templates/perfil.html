@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container my-5">
+    <button onclick="history.back()" class="btn btn-sm ms-2 legend-trigger-btn mb-3">
+        <i class="bi bi-arrow-left"></i> Voltar
+    </button>
+
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            {% if alertas %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" style="width: 15%;">Produto</th>
+                                <th scope="col" style="width: 45%;">Nome</th>
+                                <th scope="col" class="text-center">Preço Atual</th>
+                                <th scope="col" class="text-center">Preço Desejado</th>
+                                <th scope="col" class="text-center">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alerta in alertas %}
+                            <tr>
+                                <td>
+                                    <img src="{{ alerta.produto_alerta.image_url|default_if_none:'/static/img/imagem_indisponivel.jpg' }}" class="img-fluid rounded" style="max-height: 75px;">
+                                </td>
+                                <td>
+                                    <a href="{{ alerta.produto_alerta.link }}" target="_blank" class="text-decoration-none text-dark fw-bold">
+                                        {{ alerta.produto_alerta.title }}
+                                    </a>
+                                </td>
+                                <td class="text-center fs-5 fw-bold text-primary-green">
+                                    R$ {{ alerta.produto_alerta.price|floatformat:2 }}
+                                </td>
+                                <td class="text-center fs-5 fw-bold text-danger">
+                                    R$ {{ alerta.preco_alerta|floatformat:2 }}
+                                </td>
+                                <td class="text-center">
+                                    <form action="{% url 'excluir_alerta' alerta.id %}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir este alerta?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Excluir
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center p-5 bg-light rounded shadow-sm">
+                    <h3 class="text-dark">Você ainda não tem alertas.</h3>
+                    <p class="lead text-muted mt-3">Clique no ícone de sino <i class="bi bi-bell"></i> nos produtos para ser notificado quando o preço baixar!</p>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
