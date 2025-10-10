@@ -3,6 +3,7 @@ from pathlib import Path
 from celery.schedules import crontab
 from dotenv import load_dotenv
 import os
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -66,16 +67,40 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "core.wsgi.application"
 
+# --- NOVO PRINT DE DEBUG ---
+DATABASE_URL = os.getenv('DATABASE_URL')
+print("==============================================")
+if DATABASE_URL:
+    print(f"DEBUG: Variável DATABASE_URL encontrada: {DATABASE_URL}")
+else:
+    print("!!!!!!!!!! ATENÇÃO: Variável DATABASE_URL NÃO FOI ENCONTRADA !!!!!!!!!!!")
+print("==============================================")
+# --- FIM DO PRINT DE DEBUG ---
+
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.sqlite3",
+#         "NAME": BASE_DIR / "db.sqlite3",
+#     }
+# }
+
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    'default': dj_database_url.config(
+        # Lê a variável de ambiente DATABASE_URL fornecida pelo Render
+        default=os.getenv('DATABASE_URL'),
+        conn_max_age=600,
+        ssl_require=True # Render exige conexão SSL
+    )
 }
+
+print("==============================================")
+print(f"DEBUG: Tentando conectar ao HOST: {DATABASES['default']['HOST']}")
+print("==============================================")
+
 
 CELERY_BEAT_SCHEDULE = {
     'processo_max': {
