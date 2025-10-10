@@ -6,8 +6,7 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 media
-**/migrations/
-!**/migrations/__init__.py
+
 suplenexus-firebase-adminsdk-fbsvc-8743a93207.json
 .env
 env

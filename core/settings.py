@@ -19,11 +19,7 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [
-    'suplenexus.onrender.com', 
-    'localhost',               
-    '127.0.0.1',               
-]
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -184,3 +180,7 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_PASSWORD")
 
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') 
+
+
+# **/migrations/
+# !**/migrations/__init__.py
