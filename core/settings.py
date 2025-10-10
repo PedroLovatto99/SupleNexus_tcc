@@ -40,6 +40,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -67,15 +68,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "core.wsgi.application"
 
-# --- NOVO PRINT DE DEBUG ---
-DATABASE_URL = os.getenv('DATABASE_URL')
-print("==============================================")
-if DATABASE_URL:
-    print(f"DEBUG: Variável DATABASE_URL encontrada: {DATABASE_URL}")
-else:
-    print("!!!!!!!!!! ATENÇÃO: Variável DATABASE_URL NÃO FOI ENCONTRADA !!!!!!!!!!!")
-print("==============================================")
-# --- FIM DO PRINT DE DEBUG ---
 
 
 # Database
@@ -96,10 +88,6 @@ DATABASES = {
         ssl_require=True # Render exige conexão SSL
     )
 }
-
-print("==============================================")
-print(f"DEBUG: Tentando conectar ao HOST: {DATABASES['default']['HOST']}")
-print("==============================================")
 
 
 CELERY_BEAT_SCHEDULE = {
@@ -189,3 +177,5 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.environ.get("EMAIL")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_PASSWORD")
+
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
