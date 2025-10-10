@@ -93,20 +93,20 @@ DATABASES = {
 CELERY_BEAT_SCHEDULE = {
     'processo_max': {
         'task': 'apps.sistema.tasks.rodar_processo_max',
-        'schedule': crontab(hour=19, minute=30),
+        'schedule': crontab(hour=10, minute=34),
     },
     'processo_growth': {
         'task': 'apps.sistema.tasks.rodar_processo_growth',
-        'schedule': crontab(hour=19, minute=32),
+        'schedule': crontab(hour=10, minute=38),
     },
 
     'processo_darklab': {
         'task': 'apps.sistema.tasks.rodar_processo_darklab',
-        'schedule': crontab(hour=19, minute=34),
+        'schedule': crontab(hour=10, minute=38),
     },
     'processo_integralmedica': {
         'task': 'apps.sistema.tasks.rodar_processo_integralmedica',
-        'schedule': crontab(hour=19, minute=35),
+        'schedule': crontab(hour=10, minute=41),
     },
 
 }
@@ -137,7 +137,7 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = 'pt-br'
 TIME_ZONE = 'America/Sao_Paulo'
 
-CELERY_BROKER_URL = 'pyamqp://guest@localhost//'
+CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0')
 
 CELERY_TIMEZONE = 'America/Sao_Paulo'
 
