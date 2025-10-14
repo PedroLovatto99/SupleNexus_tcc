@@ -13,6 +13,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.core.cache import cache
 
 import re
 
@@ -126,6 +127,16 @@ def pagina_resultado(request):
     
     if not query_original:
         return render(request, "resultados.html", contexto)
+    
+    cache_key = f"search_results_{query_original.lower().replace(' ', '_')}_{sort_order}"
+
+    cached_results = cache.get(cache_key)
+    if cached_results:
+        print(f"CACHE HIT para a chave: {cache_key}")
+        contexto["dados"] = cached_results
+        return render(request, "resultados.html", contexto)
+
+    print(f"CACHE MISS para a chave: {cache_key}")
 
     dados_ia = analyze_user_query(query_original)
     
@@ -181,6 +192,9 @@ def pagina_resultado(request):
             'marca_aprovada': marca_aprovada,
             'whey_type': whey_type
         })
+    
+    cache.set(cache_key, dados_formatados, timeout=3600)
+    print(f"CACHE SET para a chave: {cache_key}") 
 
     contexto["dados"] = dados_formatados
     return render(request, "resultados.html", contexto)
