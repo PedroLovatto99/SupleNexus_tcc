@@ -384,3 +384,16 @@ header {
     padding: 0.75rem 1rem;
     font-size: 0.9rem;
 }
+
+.btn-theme {
+    background-color: var(--primary-green);
+    border-color: var(--primary-green);
+    color: #fff !important; /* Cor do texto - !important para garantir */
+}
+
+/* Efeito hover para escurecer um pouco o botão */
+.btn-theme:hover {
+    background-color: #5a8a36; /* Um tom de verde um pouco mais escuro */
+    border-color: #5a8a36;
+    color: #fff !important;
+}
