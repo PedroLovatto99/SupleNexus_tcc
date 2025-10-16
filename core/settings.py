@@ -73,40 +73,40 @@ WSGI_APPLICATION = "core.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
-
 # DATABASES = {
-#     'default': dj_database_url.config(
-#         # Lê a variável de ambiente DATABASE_URL fornecida pelo Render
-#         default=os.getenv('DATABASE_URL'),
-#         conn_max_age=600,
-#         ssl_require=True # Render exige conexão SSL
-#     )
+#     "default": {
+#         "ENGINE": "django.db.backends.sqlite3",
+#         "NAME": BASE_DIR / "db.sqlite3",
+#     }
 # }
+
+DATABASES = {
+    'default': dj_database_url.config(
+        # Lê a variável de ambiente DATABASE_URL fornecida pelo Render
+        default=os.getenv('DATABASE_URL'),
+        conn_max_age=600,
+        ssl_require=True # Render exige conexão SSL
+    )
+}
 
 
 CELERY_BEAT_SCHEDULE = {
     'processo_max': {
         'task': 'apps.sistema.tasks.rodar_processo_max',
-        'schedule': crontab(hour=14, minute=21),
+        'schedule': crontab(hour=18, minute=51),
     },
     'processo_growth': {
         'task': 'apps.sistema.tasks.rodar_processo_growth',
-        'schedule': crontab(hour=14, minute=24),
+        'schedule': crontab(hour=18, minute=54),
     },
 
     'processo_darklab': {
         'task': 'apps.sistema.tasks.rodar_processo_darklab',
-        'schedule': crontab(hour=14, minute=27),
+        'schedule': crontab(hour=18, minute=57),
     },
     'processo_integralmedica': {
         'task': 'apps.sistema.tasks.rodar_processo_integralmedica',
-        'schedule': crontab(hour=14, minute=30),
+        'schedule': crontab(hour=19, minute=1),
     },
 
 }
