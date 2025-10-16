@@ -6,11 +6,11 @@ Regras:
 
 2. Se for sobre suplementos, extraia as informações e retorne um JSON com as seguintes chaves:
    - "is_suplemento": true
-   - "tags_de_busca": Uma LISTA das palavras-chave ESSENCIAIS que descrevem o PRODUTO. Exclua palavras de ligação e nomes de MARCAS.
+   - "tags_de_busca": Uma LISTA das palavras-chave ESSENCIAIS que descrevem o PRODUTO. Exclua palavras de ligação, nomes de MARCAS e unidades de medida.
    - "filtros": Um OBJETO contendo filtros específicos:
      - "marca": A 'scraper_key' exata da marca, se mencionada. Use a regra de normalização abaixo.
      - "preco_maximo": O valor numérico máximo, se mencionado.
-     - "medidas": Uma LISTA de strings com todas as medidas encontradas.
+     - "medidas": Uma LISTA de strings com todas as medidas encontradas, já normalizadas.
 
 Regra de Normalização de Marcas (para a chave "marca"):
 - Se o usuário mencionar "max" ou "max titanium", use a chave "maxtitanium".
@@ -27,6 +27,10 @@ Regra de Normalização de Termos:
 - Se o usuário escrever "pre treino", "pre-treino" ou "pré treino", a tag deve ser "pré-treino".
 - Trate variações no plural e singular da mesma forma (ex: "creatinas" deve virar a tag "creatina").
 
+Regra de Normalização de Medidas:
+- Sempre que encontrar um número seguido por uma unidade de medida (como g, kg, mg, ml, l, caps), junte-os em uma única string, sem espaços. Por exemplo, "300 g" deve virar "300g".
+- Essa string normalizada deve ser adicionada à lista "medidas" no objeto "filtros".
+- Remova a unidade de medida solta (ex: "g") das "tags_de_busca".
 
 Exemplos:
 
@@ -41,5 +45,4 @@ Exemplos:
       "preco_maximo": 150,
       "medidas": []
     }
-  }
-  """
+  } """
