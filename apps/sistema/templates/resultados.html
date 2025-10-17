@@ -26,17 +26,21 @@
             {% endif %}
         </div>
         <div class="col-md-4 mt-3 mt-md-0">
-            <form method="GET" action="{% url 'pagina_resultados' %}" class="d-flex justify-content-md-end">
+            <form method="GET" action="{% url 'pagina_resultados' %}">
                 <input type="hidden" name="q" value="{{ query }}">
-                <div class="d-flex align-items-center">
-                    <select class="form-select rounded-pill border-2" id="sortOrder" name="sort" onchange="this.form.submit()" style="min-width: 240px;  margin-right: 40px;">
+
+                <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center gap-2">
+
+                    <select class="form-select rounded-pill border-2 w-100" id="sortOrder" name="sort" onchange="this.form.submit()">
                         <option value="price_asc" {% if request.GET.sort == 'price_asc' or not request.GET.sort %}selected{% endif %}>Ordenar por Menor Preço</option>
                         <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Ordenar por Maior Preço</option>
                     </select>
-                    <button type="button" class="btn btn-sm btn-link ms-2 legend-trigger-btn" data-bs-toggle="modal" data-bs-target="#legendModal">
+
+                    <button type="button" class="btn btn-sm btn-link ms-2 legend-trigger-btn text-nowrap" data-bs-toggle="modal" data-bs-target="#legendModal">
                         <i class="bi bi-info-circle-fill"></i>
                         <span class="ms-2">Legenda dos Selos</span>
                     </button>
+
                 </div>
             </form>
         </div>
