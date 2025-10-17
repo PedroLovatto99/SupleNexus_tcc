@@ -25,6 +25,7 @@ class ProductResult(models.Model):
     rating = models.FloatField(null=True, blank=True)
     link = models.URLField(null=True, blank=True)
     fetched_at = models.DateTimeField(auto_now_add=True)
+    tags = models.JSONField(default=list, null=True, blank=True)
 
     def __str__(self):
         return f"{self.site} - {self.title}"

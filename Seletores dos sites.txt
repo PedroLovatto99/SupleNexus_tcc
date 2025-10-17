@@ -19,9 +19,23 @@ Dark Lab:
 - "image": ".card__media img",
 - "link": "a.overlay-link"
 
-integralmedica
+Integralmedica
 - "product_card": ".vtex-product-summary-2-x-containerNormal", 
 - "name": ".vtex-product-summary-2-x-productBrand",
 - "price": ".vtex-product-price-1-x-sellingPriceValue",
 - "image": "img.vtex-product-summary-2-x-image",
 - "link": ".vtex-product-summary-2-x-clearLink"
+
+Dux
+- "product_card": 'div.vtex-search-result-3-x-galleryItem',
+- "name": 'h2.duxnutrition-dupagency-components-0-x-shelfName',
+- "price": 'span.duxnutrition-dupagency-components-0-x-shelfPriceBest',
+- "image": 'img.duxnutrition-dupagency-components-0-x-imageElement',
+- "link": 'a.duxnutrition-dupagency-components-0-x-shelfItemLink'
+
+Soldiers
+- "product_card": 'div.listagem-item',
+- "name": 'a.nome-produto',
+- "price": 'strong.preco-promocional',
+- "image": 'img.imagem-principal',
+- "link": 'a.produto-sobrepor'

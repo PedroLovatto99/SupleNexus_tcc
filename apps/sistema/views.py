@@ -18,7 +18,7 @@ from django.db.models import Q
 import re
 
 MARCAS_APROVADAS_ANVISA = [
-    'darklab', 'maxtitanium', 'probiótica', 'integralmedica', 'growth', 
+    'darklab', 'maxtitanium', 'probiótica', 'integralmedica', 'growth', 'dux', 'soldiers'
 ]
 
 def pagina_inicial(request):
@@ -132,11 +132,14 @@ def pagina_resultado(request):
     # --- ETAPA 2: CONSTRUÇÃO DA CONSULTA COM O ORM DO DJANGO ---
     resultados_qs = ProductResult.objects.all()
 
-    # a. Adiciona filtros de tags (para o nome do produto)
+    # --- CORREÇÃO PRINCIPAL AQUI ---
+    # a. Adiciona filtros de tags, procurando no campo correto
     tags = dados_ia.get("tags_de_busca", [])
     if tags:
         for tag in tags:
-            resultados_qs = resultados_qs.filter(title__icontains=tag)
+            # Alterado de 'title__icontains' para 'tags__contains'
+            # Agora ele procura a tag dentro da lista de tags do produto
+            resultados_qs = resultados_qs.filter(tags__contains=tag)
 
     # b. Adiciona filtros específicos extraídos pela IA
     filtros_ia = dados_ia.get("filtros", {})
@@ -155,22 +158,16 @@ def pagina_resultado(request):
     medidas = filtros_ia.get("medidas", [])
     if medidas:
         for medida in medidas:
-            # 'medida' vem normalizada da IA (ex: "300g")
-            
-            # Tenta criar a versão alternativa com espaço (ex: "300 g")
             match = re.match(r'(\d+)([a-zA-Z]+)', medida)
             if match:
                 numero = match.group(1)
                 unidade = match.group(2)
                 medida_com_espaco = f"{numero} {unidade}"
                 
-                # Usa o Q object para uma condição OR:
-                # Onde o título contém "300g" OU o título contém "300 g"
                 resultados_qs = resultados_qs.filter(
                     Q(title__icontains=medida) | Q(title__icontains=medida_com_espaco)
                 )
             else:
-                # Se não for um padrão 'número + unidade', faz a busca normal
                 resultados_qs = resultados_qs.filter(title__icontains=medida)
 
     # Lógica de negócio para a ANVISA
@@ -187,7 +184,6 @@ def pagina_resultado(request):
     dados_formatados = []
     for produto in lista_de_suplementos:
         marca_aprovada = produto.site.scraper_key in MARCAS_APROVADAS_ANVISA
-        # A função classify_whey_type precisa estar definida neste arquivo ou ser importada
         whey_type = classify_whey_type(produto.title) 
         
         dados_formatados.append({

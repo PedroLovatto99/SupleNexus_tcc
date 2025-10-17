@@ -72,3 +72,39 @@ def search_integralmedica(query):
     dados_coletados = playwright_soup_scraping(url, SELECTORS)
     return dados_coletados
     
+
+def search_dux(query):
+
+    print("Iniciando scraping na dux...")
+    url_template = "https://www.duxhumanhealth.com/{query}?_q={query}&map=ft"
+    url = url_template.format(query=query)
+
+    SELECTORS = {
+    "product_card": 'div.vtex-search-result-3-x-galleryItem',
+    "name": 'h2.duxnutrition-dupagency-components-0-x-shelfName',
+    "price": 'span.duxnutrition-dupagency-components-0-x-shelfPriceBest',
+    "image": 'img.duxnutrition-dupagency-components-0-x-imageElement',
+    "link": 'a.duxnutrition-dupagency-components-0-x-shelfItemLink'
+    }
+
+    dados_coletados = playwright_soup_scraping(url, SELECTORS)
+    return dados_coletados
+
+
+
+def search_soldiers(query):
+
+    print("Iniciando scraping na soldiers...")
+    url_template = "https://www.soldiersnutrition.com.br/#&search-term={query}"
+    url = url_template.format(query=query)
+
+    SELECTORS = {
+    "product_card": 'div.listagem-item',
+    "name": 'a.nome-produto',
+    "price": 'strong.preco-promocional',
+    "image": 'img.imagem-principal',
+    "link": 'a.produto-sobrepor'
+    }
+
+    dados_coletados = playwright_soup_scraping(url, SELECTORS)
+    return dados_coletados

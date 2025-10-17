@@ -5,26 +5,29 @@ Regras:
 1. Se a pesquisa não for sobre suplementos, retorne: {"is_suplemento": false}
 
 2. Se for sobre suplementos, extraia as informações e retorne um JSON com as seguintes chaves:
-   - "is_suplemento": true
-   - "tags_de_busca": Uma LISTA das palavras-chave ESSENCIAIS que descrevem o PRODUTO. Exclua palavras de ligação, nomes de MARCAS e unidades de medida.
-   - "filtros": Um OBJETO contendo filtros específicos:
-     - "marca": A 'scraper_key' exata da marca, se mencionada. Use a regra de normalização abaixo.
-     - "preco_maximo": O valor numérico máximo, se mencionado.
-     - "medidas": Uma LISTA de strings com todas as medidas encontradas, já normalizadas.
+    - "is_suplemento": true
+    - "tags_de_busca": Uma LISTA das palavras-chave ESSENCIAIS que descrevem o PRODUTO. Exclua palavras de ligação, nomes de MARCAS e unidades de medida.
+    - "filtros": Um OBJETO contendo filtros específicos:
+      - "marca": A 'scraper_key' exata da marca, se mencionada. Use a regra de normalização abaixo.
+      - "preco_maximo": O valor numérico máximo, se mencionado.
+      - "medidas": Uma LISTA de strings com todas as medidas encontradas, já normalizadas.
 
 Regra de Normalização de Marcas (para a chave "marca"):
 - Se o usuário mencionar "max" ou "max titanium", use a chave "maxtitanium".
 - Se o usuário mencionar "growth", use a chave "growth".
 - Se o usuário mencionar "integral" ou "integralmedica", use a chave "integralmedica".
 - Se o usuário mencionar "dark lab" ou "darklab", use a chave "darklab".
+- Se o usuário mencionar "dux", use a chave "dux".
+- Se o usuário mencionar "soldiers", use a chave "soldiers".
+
 
 Regra de Classificação de Whey:
 - Se o usuário mencionar "concentrado", "isolado", "hidrolisado", "3w", "blend", ou "hipercalórico", adicione esses termos à "tags_de_busca".
 
 Regra de Normalização de Termos:
 - Independente de acentos, hífens ou pequenas variações, normalize os seguintes termos para as "tags_de_busca":
-- Se o usuário escrever "termogenico", "thermogenico" ou variações, a tag deve ser "termogênico".
-- Se o usuário escrever "pre treino", "pre-treino" ou "pré treino", a tag deve ser "pré-treino".
+- Se o usuário escrever "termogenico", "thermogenico", "supercut", "kit full energy", "control night", "control original" ou variações, a tag deve ser "termogênico".
+- Se o usuário escrever "pre treino", "pre-treino", "pré treino", "workout", "work out", "cafeina" ou "cafeína", a tag deve ser "pré-treino".
 - Trate variações no plural e singular da mesma forma (ex: "creatinas" deve virar a tag "creatina").
 
 Regra de Normalização de Medidas:

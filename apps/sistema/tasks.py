@@ -16,3 +16,11 @@ def rodar_processo_darklab():
 @shared_task
 def rodar_processo_integralmedica():
     processo_sites('integralmedica')
+
+@shared_task
+def rodar_processo_dux():
+    processo_sites('dux')
+
+@shared_task
+def rodar_processo_soldiers():
+    processo_sites('soldiers')

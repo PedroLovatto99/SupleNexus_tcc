@@ -93,20 +93,32 @@ DATABASES = {
 CELERY_BEAT_SCHEDULE = {
     'processo_max': {
         'task': 'apps.sistema.tasks.rodar_processo_max',
-        'schedule': crontab(hour=18, minute=51),
+        'schedule': crontab(hour=10, minute=24),
     },
+
     'processo_growth': {
         'task': 'apps.sistema.tasks.rodar_processo_growth',
-        'schedule': crontab(hour=18, minute=54),
+        'schedule': crontab(hour=10, minute=27),
     },
 
     'processo_darklab': {
         'task': 'apps.sistema.tasks.rodar_processo_darklab',
-        'schedule': crontab(hour=18, minute=57),
+        'schedule': crontab(hour=10, minute=30),
     },
+
     'processo_integralmedica': {
         'task': 'apps.sistema.tasks.rodar_processo_integralmedica',
-        'schedule': crontab(hour=19, minute=1),
+        'schedule': crontab(hour=10, minute=33),
+    },
+
+    'processo_dux': {
+        'task': 'apps.sistema.tasks.rodar_processo_dux',
+        'schedule': crontab(hour=10, minute=36),
+    },
+
+    'processo_soldiers': {
+        'task': 'apps.sistema.tasks.rodar_processo_soldiers',
+        'schedule': crontab(hour=10, minute=39),
     },
 
 }
