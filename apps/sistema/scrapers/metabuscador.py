@@ -1,5 +1,5 @@
 from ..models import Site, ProductResult, Alerta
-from .scrapers import search_max_titanium, search_growth, search_darklab, search_integralmedica, search_dux, search_soldiers
+from .scrapers import *
 from firebase_admin import firestore
 from firebase_admin.exceptions import FirebaseError
 from unidecode import unidecode
@@ -22,15 +22,38 @@ SCRAPER_FUNCTIONS = {
     'darklab': search_darklab,
     'integralmedica': search_integralmedica,
     'dux': search_dux,
-    'soldiers': search_soldiers
+    'soldiers': search_soldiers,
+    'blackskull': search_blackskull,
+    #'nutrify': search_nutrify
+}
+
+PALAVRAS_CHAVE_EXCLUIR = {
+    'coqueteleira', 'shaker', 'squeeze',
+    'camiseta', 'camisa', 'regata', 'top', 'shorts', 'calca', 'moletom', 'jaqueta', 'bone',
+    'toalha', 'luva', 'cinto', 'strap',
+    'galão', 'galao', 'porta-capsula', 'porta capsula',
+    'brinde', 'amostra', 'gratis', 'combo', 'kit' 
 }
 
 def salvar_dados_no_banco_local(dados_coletados, scraper_key, query):
     try:
         site_obj = Site.objects.get(scraper_key=scraper_key)
         count = 0
+        count_filtrados = 0
+
         print("##################### 2° VERIFICAÇÃO   ##########################")
         for produto_data in dados_coletados:
+            nome_do_produto = produto_data.get('name')
+            if not nome_do_produto:
+                continue
+
+            nome_normalizado = unidecode(nome_do_produto.lower())
+            
+            # Verifica se alguma palavra-chave de exclusão está no nome do produto
+            if any(palavra in nome_normalizado for palavra in PALAVRAS_CHAVE_EXCLUIR):
+                print(f"Info: Produto '{nome_do_produto}' filtrado por conter palavra-chave indesejada.")
+                count_filtrados += 1
+                continue # Pula para o próximo produto da lista
             
             preco_texto = produto_data.get('price')
             preco_final = 0.0 

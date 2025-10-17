@@ -108,3 +108,37 @@ def search_soldiers(query):
 
     dados_coletados = playwright_soup_scraping(url, SELECTORS)
     return dados_coletados
+
+def search_blackskull(query):
+
+    print("Iniciando scraping na black skull...")
+    url_template = "https://www.blackskullusa.com.br/{query}?_q={query}&map=ft"
+    url = url_template.format(query=query)
+
+    SELECTORS = {
+    "product_card": 'section.vtex-product-summary-2-x-container',
+    "name": 'h3.vtex-product-summary-2-x-productNameContainer',
+    "price": 'span.vtex-product-price-1-x-sellingPriceValue',
+    "image": 'img.vtex-product-summary-2-x-imageNormal',
+    "link": 'a.vtex-product-summary-2-x-clearLink'
+    }
+
+    dados_coletados = playwright_soup_scraping(url, SELECTORS)
+    return dados_coletados
+
+# def search_nutrify(query):
+
+#     print("Iniciando scraping na nutrify...")
+#     url_template = "https://www.nutrify.com.br/{query}?_q={query}&map=ft"
+#     url = url_template.format(query=query)
+
+#     SELECTORS = {
+#     "product_card": '[class*="productNameContainer"]',
+#     "name": '[class*="shelfPrice"]',
+#     "price": '[class*="shelfPrice"]',
+#     "image": 'img[class*="image"]',
+#     "link": 'a[class*="clearLink"]'
+#     }
+
+#     dados_coletados = playwright_soup_scraping(url, SELECTORS)
+#     return dados_coletados

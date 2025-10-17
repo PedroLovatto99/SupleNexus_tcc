@@ -39,3 +39,17 @@ Soldiers
 - "price": 'strong.preco-promocional',
 - "image": 'img.imagem-principal',
 - "link": 'a.produto-sobrepor'
+
+Black Skull
+- "product_card": 'section.vtex-product-summary-2-x-container',
+- "name": 'h3.vtex-product-summary-2-x-productNameContainer',
+- "price": 'span.vtex-product-price-1-x-sellingPriceValue',
+- "image": 'img.vtex-product-summary-2-x-imageNormal',
+- "link": 'a.vtex-product-summary-2-x-clearLink'
+
+Nutrify
+- "product_card": '[class*="productNameContainer"]',
+- "name": '[class*="shelfPrice"]',
+- "price": '[class*="shelfPrice"]',
+- "image": 'img[class*="image"]',
+- "link": 'a[class*="clearLink"]'

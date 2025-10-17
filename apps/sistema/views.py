@@ -18,7 +18,7 @@ from django.db.models import Q
 import re
 
 MARCAS_APROVADAS_ANVISA = [
-    'darklab', 'maxtitanium', 'probiótica', 'integralmedica', 'growth', 'dux', 'soldiers'
+    'darklab', 'maxtitanium', 'probiótica', 'integralmedica', 'growth', 'dux', 'soldiers', 'blackskull', 'nutrify' 
 ]
 
 def pagina_inicial(request):

@@ -24,3 +24,11 @@ def rodar_processo_dux():
 @shared_task
 def rodar_processo_soldiers():
     processo_sites('soldiers')
+
+@shared_task
+def rodar_processo_blackskull():
+    processo_sites('blackskull')
+
+# @shared_task
+# def rodar_processo_nutrify():
+#     processo_sites('nutrify')
