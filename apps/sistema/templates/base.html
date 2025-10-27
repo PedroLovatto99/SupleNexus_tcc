@@ -18,59 +18,59 @@
 <body>
 
     <header>
-<nav class="navbar navbar-expand-lg bg-light navbar-light rounded shadow-sm">
-    <div class="container">
-        
-        <img src="{% static 'img/logo.png' %}" alt="Logotipo" title="Logotipo" style="width: 70px;">
-        <a class="navbar-brand fs-4 fw-bold" href="{% url 'pagina_inicial' %}">SUPLENEXUS</a>
-        
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <nav class="navbar navbar-expand-lg bg-light navbar-light rounded shadow-sm">
+            <div class="container">
+                
+                <img src="{% static 'img/logo.png' %}" alt="Logotipo" title="Logotipo" style="width: 70px;">
+                <a class="navbar-brand fs-4 fw-bold" href="{% url 'pagina_inicial' %}">SUPLENEXUS</a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-        <div class="collapse navbar-collapse" id="mainNav">
-            
-            <ul class="navbar-nav mx-auto align-items-center">
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'pagina_inicial' %}">Página Inicial</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'pagina_faq' %}">FAQ</a>
-                </li>
-                <li class="nav-item ms-lg-3">
-                    <form method="GET" action="{% url 'pagina_resultados' %}" class="d-flex">
-                        <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Buscar..." aria-label="Buscar">
-                        <button class="btn btn-outline-success btn-sm" type="submit">
-                            <i class="bi bi-search"></i>
-                        </button>
-                    </form>
-                </li>
-            </ul>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    
+                    <ul class="navbar-nav mx-auto align-items-center">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'pagina_inicial' %}">Página Inicial</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'pagina_faq' %}">FAQ</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <form method="GET" action="{% url 'pagina_resultados' %}" class="d-flex">
+                                <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Buscar..." aria-label="Buscar">
+                                <button class="btn btn-outline-success btn-sm" type="submit">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
 
-            <ul class="navbar-nav align-items-center">
-                {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <span class="nav-link fw-bold">Olá, {{ user.username }}</span>
-                    </li>
-                    <li class="nav-item ms-lg-3"> 
-                            <a class="btn btn-theme btn-sm" href="{% url 'pagina_perfil' %}">Minha Conta</a>
-                    </li>
-                    <li class="nav-item ms-2"> {# ms-2 adiciona um espaço à esquerda #}
-                        <a class="btn btn-danger btn-sm" href="{% url 'logout' %}">Sair</a>
-                    </li>
-                {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'login' %}">Login</a>
-                    </li>
-                    <li class="nav-item ms-2">
-                        <a class="btn btn-success rounded-pill px-3" href="{% url 'criar_usuario' %}">Criar Conta</a>
-                    </li>
-                {% endif %}
-            </ul>
+                    <ul class="navbar-nav align-items-center">
+                        {% if user.is_authenticated %}
+                            <li class="nav-item">
+                                <span class="nav-link fw-bold">Olá, {{ user.username }}</span>
+                            </li>
+                            <li class="nav-item ms-lg-3"> 
+                                <a class="btn btn-theme btn-sm" href="{% url 'pagina_perfil' %}">Sua Conta</a>
+                            </li>
+                            <li class="nav-item ms-2"> 
+                                <a class="btn btn-danger btn-sm" href="{% url 'logout' %}">Sair</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'login' %}">Login</a>
+                            </li>
+                            <li class="nav-item ms-2">
+                                <a class="btn btn-theme rounded-pill px-3" href="{% url 'criar_usuario' %}">Criar Conta</a>
+                            </li>
+                        {% endif %}
+                    </ul>
 
-        </div>
-    </div>
-</nav>
+                </div>
+            </div>
+        </nav>
     </header>
 
     <main>
@@ -89,90 +89,53 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-    // --- NOVIDADE: Declaramos as URLs das imagens para o JavaScript usar ---
+    // URLs das imagens estáticas para o JavaScript
     const ANVISA_LOGO_URL = "{% static 'img/anvisa-logo.png' %}";
     const CREAPURE_LOGO_URL = "{% static 'img/creapure-logo.png' %}";
     const IMAGE_UNAVAILABLE_URL = "{% static 'img/imagem_indisponivel.jpg' %}";
+    const CONCENTRADO_LOGO_URL = "{% static 'img/concentrado.png' %}";
+    const ISOLADO_LOGO_URL = "{% static 'img/isolado.png' %}";
+    const HIDROLISADO_LOGO_URL = "{% static 'img/hidrolisado.png' %}";
+    const HIPERCALORICO_LOGO_URL = "{% static 'img/hipercalorico.png' %}";
 
     document.addEventListener('DOMContentLoaded', function () {
         
+        // Inicializa Popovers
+        var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+        var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+          return new bootstrap.Popover(popoverTriggerEl, { trigger: 'hover focus' }); 
+        });
+
+        // Lógica para Fixar/Comparar Produtos
         const pinnedContainer = document.getElementById('pinned-container');
         const pinnedProductsRow = document.getElementById('pinned-products-row');
         let pinnedProducts = JSON.parse(localStorage.getItem('pinnedProducts')) || [];
 
-        // --- FUNÇÃO ATUALIZADA ---
         function renderPinnedCard(produto) {
              const imageUrl = produto.imagem_url || IMAGE_UNAVAILABLE_URL;
-             const ratingHtml = produto.rating ? `
-                <div class="d-flex align-items-center justify-content-center my-2">
-                    <i class="bi bi-star-fill text-warning"></i>
-                    <span class="ms-1 fw-bold">${parseFloat(produto.rating).toFixed(1)}</span>
-                </div>` : '';
+             const ratingHtml = produto.rating ? `<div class="d-flex align-items-center justify-content-center my-2"><i class="bi bi-star-fill text-warning"></i><span class="ms-1 fw-bold">${parseFloat(produto.rating).toFixed(1)}</span></div>` : '';
             
-            // --- LÓGICA DOS SELOS REPLICADA AQUI ---
-            let sealsHtml = '';
-            // 1. Verifica se a marca é aprovada
-            if (produto.marca_aprovada) {
-                sealsHtml += `
-                    <div class="d-flex align-items-center" title="Marca com produtos aprovados pela ANVISA">
-                        <img src="${ANVISA_LOGO_URL}" alt="Selo ANVISA" style="width: 60px; height: 60px;">
-                        <i class="bi bi-check-circle-fill text-success fs-5 ms-1"></i>
-                    </div>`;
-            }
-            // 2. Verifica se o nome contém "creapure"
-            if (produto.nome && produto.nome.toLowerCase().includes('creapure')) {
-                sealsHtml += `
-                    <div class="mt-1" title="Contém creatina com selo Creapure®">
-                        <img src="${CREAPURE_LOGO_URL}" alt="Selo Creapure" style="width: 100px; height: 40px;">
-                    </div>`;
-            }
+             let sealsHtml = '';
+             if (produto.marca_aprovada) { sealsHtml += `<div class="d-flex align-items-center" title="Marca com produtos aprovados pela ANVISA"><img src="${ANVISA_LOGO_URL}" alt="Selo ANVISA" style="width: 60px; height: 60px;"><i class="bi bi-check-circle-fill text-success fs-5 ms-1"></i></div>`; }
+             if (produto.nome && produto.nome.toLowerCase().includes('creapure')) { sealsHtml += `<div class="mt-1" title="Contém creatina com selo Creapure®"><img src="${CREAPURE_LOGO_URL}" alt="Selo Creapure" style="width: 100px; height: 40px;"></div>`; }
+             if (produto.whey_type) {
+                 let wheySealHtml = '', wheyTitle = '', wheyImageUrl = '', wheyStyle = 'width: 100px;';
+                 switch (produto.whey_type) {
+                     case 'concentrado': wheyTitle = "Whey Concentrado"; wheyImageUrl = CONCENTRADO_LOGO_URL; wheyStyle = 'width: 40px;'; break;
+                     case 'isolado': case 'blend': wheyTitle = "Whey Isolado / Blend"; wheyImageUrl = ISOLADO_LOGO_URL; wheyStyle = 'width: 70px;'; break;
+                     case 'hidrolisado': case '3w': wheyTitle = "Whey Hidrolisado / 3W"; wheyImageUrl = HIDROLISADO_LOGO_URL; wheyStyle = 'width: 70px;'; break;
+                     case 'hipercalorico': wheyTitle = "Hipercalórico"; wheyImageUrl = HIPERCALORICO_LOGO_URL; wheyStyle = 'width: 80px;'; break;
+                 }
+                 if (wheyImageUrl) { wheySealHtml = `<img src="${wheyImageUrl}" alt="${wheyTitle}" title="${wheyTitle}" style="${wheyStyle}">`; sealsHtml += `<div class="mt-1">${wheySealHtml}</div>`; }
+             }
+             let sealsContainerHtml = sealsHtml ? `<div class="position-absolute top-0 start-0 m-2" style="z-index: 10;">${sealsHtml}</div>` : '';
 
-            // 3. Cria o container dos selos apenas se houver algum selo
-            let sealsContainerHtml = '';
-            if (sealsHtml) {
-                sealsContainerHtml = `
-                    <div class="position-absolute top-0 start-0 m-2" style="z-index: 10;">
-                        ${sealsHtml}
-                    </div>`;
-            }
-
-            // 4. Retorna o card completo, com o container dos selos injetado
-            return `
-                <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex align-items-stretch product-card-container">
-                    <div class="card h-100 w-100 border-primary">
-                        ${sealsContainerHtml}
-                        <button 
-                            class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2 pin-button rounded-circle" 
-                            data-product-id="${produto.id}" 
-                            title="Remover da comparação"
-                            style="z-index: 10;">
-                            <i class="bi bi-x-lg"></i>
-                        </button>
-                        <a href="${produto.link || '#'}" target="_blank" class="product-image-link d-inline-block">
-                            <div class="text-center p-3">
-                                <img src="${imageUrl}" class="card-img-top product-image" alt="${produto.nome}" style="height: 200px; width: auto; object-fit: contain;">
-                            </div>
-                        </a>
-                        <div class="card-body d-flex flex-column text-center">
-                            <h5 class="card-title fw-bold">${produto.nome}</h5>
-                            ${ratingHtml}
-                            <div class="mt-auto pt-3 border-top">
-                                <p class="card-text fs-4 fw-bold text-primary-green mb-0">R$ ${parseFloat(produto.preco).toFixed(2)}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
+             return `<div class="col-12 col-md-6 col-lg-4 mb-4 d-flex align-items-stretch product-card-container"><div class="card h-100 w-100 border-primary">${sealsContainerHtml}<button class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2 pin-button rounded-circle" data-product-id="${produto.id}" title="Remover da comparação" style="z-index: 10;"><i class="bi bi-x-lg"></i></button><a href="${produto.link || '#'}" target="_blank" class="product-image-link d-inline-block"><div class="text-center p-3"><img src="${imageUrl}" class="card-img-top product-image" alt="${produto.nome}" style="height: 200px; width: auto; object-fit: contain;"></div></a><div class="card-body d-flex flex-column text-center"><h5 class="card-title fw-bold">${produto.nome}</h5>${ratingHtml}<div class="mt-auto pt-3 border-top"><p class="card-text fs-4 fw-bold text-primary-green mb-0">R$ ${parseFloat(produto.preco).toFixed(2)}</p></div></div></div></div>`;
         }
 
         function updatePinnedView() {
             if (!pinnedContainer || !pinnedProductsRow) return;
-
-            if (pinnedProducts.length === 0) {
-                pinnedContainer.style.display = 'none';
-                return;
-            }
-            
+            if (pinnedProducts.length === 0) { pinnedContainer.style.display = 'none'; return; }
             let pinnedHtml = '';
             pinnedProducts.forEach(produto => pinnedHtml += renderPinnedCard(produto));
             pinnedProductsRow.innerHTML = pinnedHtml;
@@ -183,25 +146,10 @@
             const pinnedIds = pinnedProducts.map(p => p.id);
             document.querySelectorAll('.pin-button').forEach(button => {
                 const productId = parseInt(button.dataset.productId);
-                const icon = button.querySelector('i');
-                if (!icon) return;
-
-                const isProductInPinnedSection = button.closest('#pinned-container');
-                if (isProductInPinnedSection) return;
-
-                if (pinnedIds.includes(productId)) {
-                    button.classList.remove('btn-light');
-                    button.classList.add('btn-primary');
-                    icon.classList.remove('bi-pin-angle');
-                    icon.classList.add('bi-pin-angle-fill');
-                    button.setAttribute('title', 'Desafixar da comparação');
-                } else {
-                    button.classList.remove('btn-primary');
-                    button.classList.add('btn-light');
-                    icon.classList.remove('bi-pin-angle-fill');
-                    icon.classList.add('bi-pin-angle');
-                    button.setAttribute('title', 'Fixar para comparar');
-                }
+                const icon = button.querySelector('i'); if (!icon) return;
+                const isProductInPinnedSection = button.closest('#pinned-container'); if (isProductInPinnedSection) return;
+                if (pinnedIds.includes(productId)) { button.classList.remove('btn-light'); button.classList.add('btn-primary'); icon.classList.remove('bi-pin-angle'); icon.classList.add('bi-pin-angle-fill'); button.setAttribute('title', 'Desafixar da comparação'); } 
+                else { button.classList.remove('btn-primary'); button.classList.add('btn-light'); icon.classList.remove('bi-pin-angle-fill'); icon.classList.add('bi-pin-angle'); button.setAttribute('title', 'Fixar para comparar'); }
             });
         }
 
@@ -210,107 +158,78 @@
             if (pinButton) {
                 const productId = parseInt(pinButton.dataset.productId);
                 const isPinned = pinnedProducts.some(p => p.id === productId);
+                let productName = 'Produto'; // Nome padrão
+
+                try { const productDataForAlert = JSON.parse(document.getElementById(productId).textContent); productName = productDataForAlert.nome || productName; } catch(e) {}
 
                 if (isPinned) {
                     pinnedProducts = pinnedProducts.filter(p => p.id !== productId);
+                    localStorage.setItem('pinnedProducts', JSON.stringify(pinnedProducts));
+                    // --- ALERTA DE DESAFIXAR ---
+                    alert(`"${productName}" removido da comparação.`); 
                 } else {
                     if (pinnedProducts.length >= 3) {
                         alert('Você pode comparar no máximo 3 produtos.');
-                        return;
-                    }
-                    try {
-                        const productData = JSON.parse(document.getElementById(productId).textContent);
-                        pinnedProducts.unshift(productData);
-                    } catch(e) {
-                        console.error("Não foi possível encontrar os dados do produto para fixar.", e);
+                    } else {
+                        try {
+                            const productData = JSON.parse(document.getElementById(productId).textContent);
+                            pinnedProducts.unshift(productData); 
+                            localStorage.setItem('pinnedProducts', JSON.stringify(pinnedProducts));
+                            // --- ALERTA DE FIXAR ---
+                            alert(`"${productName}" fixado para comparação!`); 
+                        } catch(e) { console.error("Não foi possível encontrar os dados do produto para fixar.", e); }
                     }
                 }
-
-                localStorage.setItem('pinnedProducts', JSON.stringify(pinnedProducts));
                 updatePinnedView();
                 updateAllPinButtons();
             }
+
+            // --- Lógica para o Modal de Alerta (sem alert()) ---
+            const alertButton = event.target.closest('.alert-button'); 
+            if (alertButton) {
+                // Pega o ID e dados do produto
+                const productId = alertButton.dataset.productId;
+                try {
+                    const productData = JSON.parse(document.getElementById(productId).textContent);
+                    // Preenche o modal correto (logado ou deslogado)
+                    const alertModalElement = document.getElementById('alertModal');
+                    if (alertModalElement) {
+                        const alertProductName = alertModalElement.querySelector('#alert-product-name');
+                        const alertProductIdInput = alertModalElement.querySelector('#alert-product-id');
+                        if(alertProductName) alertProductName.textContent = productData.nome;
+                        if(alertProductIdInput) alertProductIdInput.value = productData.id;
+                    }
+                } catch(e) {
+                    console.error("Não foi possível encontrar os dados do produto para o alerta.", e);
+                }
+            }
         });
+
+        // --- Lógica para o Formulário de Alerta ---
+        const alertForm = document.getElementById('alert-form');
+        const alertModalElement = document.getElementById('alertModal');
+        if (alertForm && alertModalElement) {
+            const alertModal = new bootstrap.Modal(alertModalElement); // Só inicializa se o modal existir
+            alertForm.addEventListener('submit', function(event) {
+                event.preventDefault(); 
+                const formData = new FormData(alertForm);
+                fetch("{% url 'criar_alerta' %}", {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-CSRFToken': formData.get('csrfmiddlewaretoken') }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) { alert(data.message); alertModal.hide(); } 
+                    else { alert('Erro: ' + data.message); }
+                })
+                .catch(error => { console.error('Erro na requisição:', error); alert('Ocorreu um erro. Tente novamente.'); });
+            });
+        }
 
         updatePinnedView();
         updateAllPinButtons();
-
-        const popoverTriggerEl = document.getElementById('legend-trigger');
-        const popoverContentEl = document.getElementById('legend-content');
-
-        if (popoverTriggerEl && popoverContentEl) {
-            const popover = new bootstrap.Popover(popoverTriggerEl, {
-                container: 'body',
-                html: true,
-                title: '<strong>Legenda dos Selos</strong>',
-                content: popoverContentEl.innerHTML,
-                placement: 'bottom',
-                trigger: 'focus'
-            });
-        }
     });
-
-    const alertModalElement = document.getElementById('alertModal');
-const alertModal = new bootstrap.Modal(alertModalElement);
-
-// Elementos do modal que vamos preencher dinamicamente
-const alertProductName = document.getElementById('alert-product-name');
-const alertProductIdInput = document.getElementById('alert-product-id');
-const alertForm = document.getElementById('alert-form');
-
-document.body.addEventListener('click', function(event) {
-    const alertButton = event.target.closest('.alert-button'); // Usamos uma nova classe 'alert-button'
-    
-    if (alertButton) {
-        // Pega o ID do produto a partir do botão clicado
-        const productId = alertButton.dataset.productId;
-        
-        // Pega os dados completos do produto do <script> json na página
-        try {
-            const productData = JSON.parse(document.getElementById(productId).textContent);
-            
-            // Preenche o modal com os dados do produto
-            alertProductName.textContent = productData.nome;
-            alertProductIdInput.value = productData.id;
-            
-            // Abre o modal
-            alertModal.show();
-        } catch(e) {
-            console.error("Não foi possível encontrar os dados do produto para o alerta.", e);
-            alert('Ocorreu um erro ao tentar criar o alerta.');
-        }
-    }
-});
-
-// Evento de envio do formulário do modal
-alertForm.addEventListener('submit', function(event) {
-    event.preventDefault(); // Impede o recarregamento da página
-    
-    const formData = new FormData(alertForm);
-    
-    // Envia os dados para a view do Django
-    fetch("{% url 'criar_alerta' %}", { // Precisaremos criar esta URL
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert(data.message); // Exibe "Alerta criado com sucesso!"
-            alertModal.hide(); // Fecha o modal
-        } else {
-            alert('Erro: ' + data.message); // Exibe a mensagem de erro
-        }
-    })
-    .catch(error => {
-        console.error('Erro na requisição:', error);
-        alert('Ocorreu um erro de comunicação. Tente novamente.');
-    });
-});
     </script>
-    
 </body>
 </html>

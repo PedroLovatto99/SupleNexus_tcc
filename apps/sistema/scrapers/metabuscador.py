@@ -29,7 +29,7 @@ SCRAPER_FUNCTIONS = {
 
 PALAVRAS_CHAVE_EXCLUIR = {
     'coqueteleira', 'shaker', 'squeeze',
-    'camiseta', 'camisa', 'regata', 'top', 'shorts', 'calca', 'moletom', 'jaqueta', 'bone',
+    'camiseta', 'camisa', 'regata', 'shorts', 'calca', 'moletom', 'jaqueta', 'bone',
     'toalha', 'luva', 'cinto', 'strap',
     'galão', 'galao', 'porta-capsula', 'porta capsula',
     'brinde', 'amostra', 'gratis', 'combo', 'kit' 

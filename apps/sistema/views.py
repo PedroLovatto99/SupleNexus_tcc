@@ -16,6 +16,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.core.cache import cache
 from django.db.models import Q
 import re
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+
 
 MARCAS_APROVADAS_ANVISA = [
     'darklab', 'maxtitanium', 'probiótica', 'integralmedica', 'growth', 'dux', 'soldiers', 'blackskull', 'nutrify' 
@@ -73,9 +75,7 @@ def pagina_inicial(request):
 
 
 def classify_whey_type(title):
-    """
-    Classifica o tipo de whey com base na lista exata de nomes de produtos.
-    """
+
     title_lower = title.lower()
 
     # --- HIPERCALÓRICOS (Têm prioridade) ---
@@ -113,9 +113,10 @@ def classify_whey_type(title):
     return None
 
 
-def pagina_resultado(request):
+def pagina_resultado(request): 
     query_original = request.GET.get('q', '').strip()
     sort_order = request.GET.get('sort', 'price_asc')
+    paginate_by = 9
     
     contexto = {"query": query_original, "dados": []}
     
@@ -132,29 +133,23 @@ def pagina_resultado(request):
     # --- ETAPA 2: CONSTRUÇÃO DA CONSULTA COM O ORM DO DJANGO ---
     resultados_qs = ProductResult.objects.all()
 
-    # --- CORREÇÃO PRINCIPAL AQUI ---
-    # a. Adiciona filtros de tags, procurando no campo correto
+    # a. Adiciona filtros de tags
     tags = dados_ia.get("tags_de_busca", [])
     if tags:
         for tag in tags:
-            # Alterado de 'title__icontains' para 'tags__contains'
-            # Agora ele procura a tag dentro da lista de tags do produto
-            resultados_qs = resultados_qs.filter(tags__contains=tag)
+            resultados_qs = resultados_qs.filter(title__icontains=tag)
 
     # b. Adiciona filtros específicos extraídos pela IA
     filtros_ia = dados_ia.get("filtros", {})
     
-    # Filtro de MARCA
     if filtros_ia.get("marca"):
         marca_key = filtros_ia.get("marca")
         resultados_qs = resultados_qs.filter(site__scraper_key=marca_key)
     
-    # Filtro de PREÇO
     if filtros_ia.get("preco_maximo"):
         preco_max = float(filtros_ia["preco_maximo"])
         resultados_qs = resultados_qs.filter(price__lte=preco_max)
 
-    # Filtro de MEDIDAS (Com a nova lógica flexível)
     medidas = filtros_ia.get("medidas", [])
     if medidas:
         for medida in medidas:
@@ -170,19 +165,31 @@ def pagina_resultado(request):
             else:
                 resultados_qs = resultados_qs.filter(title__icontains=medida)
 
-    # Lógica de negócio para a ANVISA
     if filtros_ia.get("caracteristicas") and "aprovada anvisa" in filtros_ia.get("caracteristicas"):
         resultados_qs = resultados_qs.filter(site__scraper_key__in=MARCAS_APROVADAS_ANVISA)
 
-    # --- ETAPA 3: EXECUÇÃO E ORDENAÇÃO DINÂMICA ---
-    if sort_order == 'price_desc':
-        lista_de_suplementos = list(resultados_qs.order_by('-price').distinct())
-    else:
-        lista_de_suplementos = list(resultados_qs.order_by('price').distinct())
     
-    # --- ETAPA 4: PREPARAÇÃO DOS DADOS PARA O TEMPLATE ---
+    if sort_order == 'price_desc':
+        ordered_qs = resultados_qs.order_by('-price').distinct()
+    else:
+        ordered_qs = resultados_qs.order_by('price').distinct()
+    
+    pagina = Paginator(ordered_qs, paginate_by) 
+    
+    page_number = request.GET.get('page', 1)
+    
+    try:
+        lista_page = pagina.page(page_number)
+    except PageNotAnInteger:
+        lista_page = pagina.page(1)
+    except EmptyPage:
+        lista_page = pagina.page(pagina.num_pages)
+
     dados_formatados = []
-    for produto in lista_de_suplementos:
+    
+    # 2. Corrigido: Iterar sobre o objeto 'lista_page', que contém
+    #    apenas os itens da página atual.
+    for produto in lista_page: 
         marca_aprovada = produto.site.scraper_key in MARCAS_APROVADAS_ANVISA
         whey_type = classify_whey_type(produto.title) 
         
@@ -197,7 +204,12 @@ def pagina_resultado(request):
             'whey_type': whey_type
         })
 
-    contexto["dados"] = dados_formatados
+    # 'lista_page' contém todas as informações de paginação (ex: .has_next, .next_page_number)
+    contexto['lista_page'] = lista_page 
+    
+    # 'dados' agora contém APENAS os produtos formatados da página atual
+    contexto["dados"] = dados_formatados 
+    
     return render(request, "resultados.html", contexto)
 
 def faq_view(request):

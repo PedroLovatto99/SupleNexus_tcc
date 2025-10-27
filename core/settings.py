@@ -96,10 +96,10 @@ CELERY_BEAT_SCHEDULE = {
     #     'schedule': crontab(hour=14, minute=8),
     # },
 
-    # 'processo_growth': {
-    #     'task': 'apps.sistema.tasks.rodar_processo_growth',
-    #     'schedule': crontab(hour=14, minute=12),
-    # },
+    'processo_growth': {
+        'task': 'apps.sistema.tasks.rodar_processo_growth',
+        'schedule': crontab(hour=15, minute=15),
+    },
 
     # 'processo_darklab': {
     #     'task': 'apps.sistema.tasks.rodar_processo_darklab',
@@ -126,10 +126,10 @@ CELERY_BEAT_SCHEDULE = {
     # 'schedule': crontab(hour=14, minute=32),
     # },
 
-    'processo_soldiers': {
-    'task': 'apps.sistema.tasks.rodar_processo_soldiers',
-    'schedule': crontab(hour=14, minute=36),
-    },
+    # 'processo_soldiers': {
+    # 'task': 'apps.sistema.tasks.rodar_processo_soldiers',
+    # 'schedule': crontab(hour=14, minute=36),
+    # },
 
 }
 

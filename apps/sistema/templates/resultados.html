@@ -69,30 +69,34 @@
 
                         {% if dado.whey_type %}
                         <div class="mt-1">
-                            {% if dado.whey_type == 'concentrado' %}
-                                <img src="{% static 'img/concentrado.png' %}" alt="Whey Concentrado" title="Whey Concentrado" style="width: 40px;">
-                            {% elif dado.whey_type == 'isolado' or dado.whey_type == 'blend' %}
-                                <img src="{% static 'img/isolado.png' %}" alt="Whey Isolado" title="Whey Isolado / Blend" style="width: 70px;">
-                            {% elif dado.whey_type == 'hidrolisado' or dado.whey_type == '3w' %}
-                                <img src="{% static 'img/hidrolisado.png' %}" alt="Whey Hidrolisado" title="Whey Hidrolisado / 3W" style="width: 70px;">
-                            {% elif dado.whey_type == 'hipercalorico' %}
-                                <img src="{% static 'img/hipercalorico.png' %}" alt="Hipercalórico" title="Hipercalórico" style="width: 80px;">
-                            {% endif %}
+                            {% if dado.whey_type == 'concentrado' %}<img src="{% static 'img/concentrado.png' %}" alt="Whey Concentrado" title="Whey Concentrado" style="width: 40px;">{% endif %}
+                            {% if dado.whey_type == 'isolado' or dado.whey_type == 'blend' %}<img src="{% static 'img/isolado.png' %}" alt="Whey Isolado" title="Whey Isolado / Blend" style="width: 70px;">{% endif %}
+                            {% if dado.whey_type == 'hidrolisado' or dado.whey_type == '3w' %}<img src="{% static 'img/hidrolisado.png' %}" alt="Whey Hidrolisado" title="Whey Hidrolisado / 3W" style="width: 70px;">{% endif %}
+                            {% if dado.whey_type == 'hipercalorico' %}<img src="{% static 'img/hipercalorico.png' %}" alt="Hipercalórico" title="Hipercalórico" style="width: 80px;">{% endif %}
                         </div>
                         {% endif %}
                     </div>
                     <div class="position-absolute top-0 end-0 m-2 d-flex flex-column gap-2" style="z-index: 10;">
 
-                    <button class="btn btn-light btn-sm pin-button rounded-circle" data-product-id="{{ dado.id }}" title="Fixar para comparar">
+                    <button class="btn btn-light btn-sm pin-button rounded-circle" 
+                            data-product-id="{{ dado.id }}" 
+                            title="Fixar Produto" 
+                            data-bs-toggle="popover" 
+                            data-bs-placement="top" 
+                            data-bs-content="Adiciona este produto à barra de comparação no topo da página (máximo 3).">
                         <i class="bi bi-pin-angle fs-5"></i>
                     </button>
                     
-                    {% if user.is_authenticated %}
-                    <button class="btn btn-light btn-sm alert-button bi-button rounded-circle" data-product-id="{{ dado.id }}" title="Criar alerta de preço">
+                    <button
+                        class="btn btn-light btn-sm alert-button rounded-circle"
+                        data-product-id="{{ dado.id }}"
+                        title="Criar Alerta de Preço"
+                        data-bs-target="{% if user.is_authenticated %}#alertModal{% else %}#loginRequiredModal{% endif %}"
+                        data-bs-toggle="popover"  data-bs-placement="top"
+                        data-bs-content="Seja notificado por e-mail quando o preço deste produto atingir o valor que você definir.">
                         <i class="bi bi-bell fs-5"></i>
                     </button>
-                    {% endif %}
-
+                                        
                     </div>
                     
                     <a {% if dado.link %}href="{{ dado.link }}" target="_blank"{% endif %} class="product-image-link d-inline-block">
@@ -132,8 +136,62 @@
                 {% endif %}
             </div>
         {% endif %}
-    </div>
-</div>
+    </div> 
+    
+    {% if lista_page.has_other_pages %}
+    <nav aria-label="Navegação das páginas" class="mt-5">
+      <ul class="pagination justify-content-center">
+
+        {# Botão Anterior #}
+        {% if lista_page.has_previous %}
+          <li class="page-item">
+            <a class="page-link" 
+               href="?q={{ query }}&sort={{ request.GET.sort }}&page={{ lista_page.previous_page_number }}" 
+               aria-label="Anterior">
+              <span aria-hidden="true">&laquo;</span>
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled">
+            <span class="page-link" aria-hidden="true">&laquo;</span>
+          </li>
+        {% endif %}
+
+        {# Números das Páginas #}
+        {% for num in lista_page.paginator.page_range %}
+          {% if num == lista_page.number %}
+            <li class="page-item active" aria-current="page">
+              <span class="page-link bg-success border-success">{{ num }}</span>
+            </li>
+          {% else %}
+            <li class="page-item">
+              <a class="page-link" 
+                 href="?q={{ query }}&sort={{ request.GET.sort }}&page={{ num }}">
+                 {{ num }}
+              </a>
+            </li>
+          {% endif %}
+        {% endfor %}
+
+        {# Botão Próximo #}
+        {% if lista_page.has_next %}
+          <li class="page-item">
+            <a class="page-link" 
+               href="?q={{ query }}&sort={{ request.GET.sort }}&page={{ lista_page.next_page_number }}" 
+               aria-label="Próximo">
+              <span aria-hidden="true">&raquo;</span>
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled">
+            <span class="page-link" aria-hidden="true">&raquo;</span>
+          </li>
+        {% endif %}
+
+      </ul>
+    </nav>
+    {% endif %}
+</div> 
 
 <div class="modal fade" id="legendModal" tabindex="-1" aria-labelledby="legendModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -146,39 +204,28 @@
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item d-flex align-items-center">
                         <div style="min-width: 60px;" class="text-center">
-                            <img src="{% static 'img/anvisa-logo.png' %}" alt="Selo ANVISA" style="width: 40px; height: 40px; vertical-align: middle;">
-                            <i class="bi bi-check-circle-fill text-success fs-6" style="vertical-align: middle;"></i>
+                            <img src="{% static 'img/anvisa-logo.png' %}" alt="Selo ANVISA" style="width: 40px; height: 40px; vertical-align: middle;"><i class="bi bi-check-circle-fill text-success fs-6" style="vertical-align: middle;"></i>
                         </div>
                         <span class="ms-3">Marca com produtos aprovados em laudos de pureza independentes.</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center">
-                        <div style="min-width: 60px;" class="text-center">
-                           <img src="{% static 'img/creapure-logo.png' %}" alt="Selo Creapure" style="width: 60px;">
-                        </div>
+                        <div style="min-width: 60px;" class="text-center"><img src="{% static 'img/creapure-logo.png' %}" alt="Selo Creapure" style="width: 60px;"></div>
                         <span class="ms-3">Creatina com selo de matéria-prima Creapure®.</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center">
-                        <div style="min-width: 60px;" class="text-center">
-                            <img src="{% static 'img/hipercalorico.png' %}" alt="Selo Hipercalórico" style="width: 50px;">
-                        </div>
+                        <div style="min-width: 60px;" class="text-center"><img src="{% static 'img/hipercalorico.png' %}" alt="Selo Hipercalórico" style="width: 50px;"></div>
                         <span class="ms-3">Whey Hipercalórico (Contém mais carboidratos que proteínas)</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center">
-                        <div style="min-width: 60px;" class="text-center">
-                            <img src="{% static 'img/concentrado.png' %}" alt="Selo Concentrado" style="width: 40px;">
-                        </div>
+                        <div style="min-width: 60px;" class="text-center"><img src="{% static 'img/concentrado.png' %}" alt="Selo Concentrado" style="width: 40px;"></div>
                         <span class="ms-3">Whey Protein Concentrado (WPC).</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center">
-                        <div style="min-width: 60px;" class="text-center">
-                            <img src="{% static 'img/isolado.png' %}" alt="Selo Isolado" style="width: 50px;">
-                        </div>
+                        <div style="min-width: 60px;" class="text-center"><img src="{% static 'img/isolado.png' %}" alt="Selo Isolado" style="width: 50px;"></div>
                         <span class="ms-3">Whey Protein Isolado (WPI) ou Blend.</span>
                     </li>
                     <li class="list-group-item d-flex align-items-center">
-                        <div style="min-width: 60px;" class="text-center">
-                            <img src="{% static 'img/hidrolisado.png' %}" alt="Selo Hidrolisado" style="width: 50px;">
-                        </div>
+                        <div style="min-width: 60px;" class="text-center"><img src="{% static 'img/hidrolisado.png' %}" alt="Selo Hidrolisado" style="width: 50px;"></div>
                         <span class="ms-3">Whey Protein Hidrolisado (WPH) ou 3W.</span>
                     </li>
                 </ul>
@@ -186,6 +233,8 @@
         </div>
     </div>
 </div>
+
+{% if user.is_authenticated %}
 <div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -198,16 +247,36 @@
                 <form id="alert-form">
                     {% csrf_token %}
                     <input type="hidden" name="product_id" id="alert-product-id">
-                    
                     <div class="input-group mb-3">
                         <span class="input-group-text">R$</span>
                         <input type="number" name="preco_desejado" class="form-control" placeholder="Digite o preço" step="0.01" required>
                     </div>
-                    
                     <button type="submit" class="btn btn-primary w-100">Salvar Alerta</button>
                 </form>
             </div>
         </div>
     </div>
 </div>
+{% endif %}
+
+<div class="modal fade" id="loginRequiredModal" tabindex="-1" aria-labelledby="loginRequiredModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="loginRequiredModalLabel">Recurso Exclusivo para Membros</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <i class="bi bi-lock-fill display-4 text-warning mb-3"></i>
+                <p class="lead">Crie e gerencie alertas de preço e receba recomendações personalizadas!</p>
+                <p>Para usar esta funcionalidade, você precisa estar conectado.</p>
+                <div class="d-grid gap-2 mt-4">
+                    <a href="{% url 'criar_usuario' %}" class="btn btn-success btn-lg">Criar Conta</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-secondary">Já tenho conta (Fazer Login)</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
