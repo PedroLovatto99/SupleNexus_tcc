@@ -18,7 +18,7 @@
 <body>
 
     <header>
-        <nav class="navbar navbar-expand-lg bg-light navbar-light rounded shadow-sm">
+        <nav class="navbar navbar-expand-lg bg-light navbar-light rounded-top shadow-sm">
             <div class="container">
                 
                 <img src="{% static 'img/logo.png' %}" alt="Logotipo" title="Logotipo" style="width: 70px;">
@@ -71,8 +71,27 @@
                 </div>
             </div>
         </nav>
-    </header>
 
+        <div class="category-bar bg-light shadow-sm rounded-bottom">
+            <div class="container">
+                <ul class="nav justify-content-center py-2">
+                    <li class="nav-item">
+                        <a class="nav-link text-dark fw-bold category-link" href="{% url 'pagina_resultados' %}?q=creatina">Creatina</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark fw-bold category-link" href="{% url 'pagina_resultados' %}?q=whey">Whey Protein</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark fw-bold category-link" href="{% url 'pagina_resultados' %}?q=termogenico">Termogênicos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark fw-bold category-link" href="{% url 'pagina_resultados' %}?q=pre treino">Pré-Treino</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+    
     <main>
     {% block content %}
     {% endblock %}
@@ -158,14 +177,13 @@
             if (pinButton) {
                 const productId = parseInt(pinButton.dataset.productId);
                 const isPinned = pinnedProducts.some(p => p.id === productId);
-                let productName = 'Produto'; // Nome padrão
+                let productName = 'Produto'; 
 
                 try { const productDataForAlert = JSON.parse(document.getElementById(productId).textContent); productName = productDataForAlert.nome || productName; } catch(e) {}
 
                 if (isPinned) {
                     pinnedProducts = pinnedProducts.filter(p => p.id !== productId);
                     localStorage.setItem('pinnedProducts', JSON.stringify(pinnedProducts));
-                    // --- ALERTA DE DESAFIXAR ---
                     alert(`"${productName}" removido da comparação.`); 
                 } else {
                     if (pinnedProducts.length >= 3) {
@@ -175,7 +193,6 @@
                             const productData = JSON.parse(document.getElementById(productId).textContent);
                             pinnedProducts.unshift(productData); 
                             localStorage.setItem('pinnedProducts', JSON.stringify(pinnedProducts));
-                            // --- ALERTA DE FIXAR ---
                             alert(`"${productName}" fixado para comparação!`); 
                         } catch(e) { console.error("Não foi possível encontrar os dados do produto para fixar.", e); }
                     }
@@ -184,14 +201,11 @@
                 updateAllPinButtons();
             }
 
-            // --- Lógica para o Modal de Alerta (sem alert()) ---
             const alertButton = event.target.closest('.alert-button'); 
             if (alertButton) {
-                // Pega o ID e dados do produto
                 const productId = alertButton.dataset.productId;
                 try {
                     const productData = JSON.parse(document.getElementById(productId).textContent);
-                    // Preenche o modal correto (logado ou deslogado)
                     const alertModalElement = document.getElementById('alertModal');
                     if (alertModalElement) {
                         const alertProductName = alertModalElement.querySelector('#alert-product-name');
@@ -205,11 +219,11 @@
             }
         });
 
-        // --- Lógica para o Formulário de Alerta ---
+        // Lógica para o Formulário de Alerta
         const alertForm = document.getElementById('alert-form');
         const alertModalElement = document.getElementById('alertModal');
         if (alertForm && alertModalElement) {
-            const alertModal = new bootstrap.Modal(alertModalElement); // Só inicializa se o modal existir
+            const alertModal = new bootstrap.Modal(alertModalElement); 
             alertForm.addEventListener('submit', function(event) {
                 event.preventDefault(); 
                 const formData = new FormData(alertForm);

@@ -397,3 +397,36 @@ header {
     border-color: #5a8a36;
     color: #fff !important;
 }
+
+/* --- Estilos para a Barra de Categorias Verde --- */
+.category-bar .nav-link {
+    color: rgba(255, 255, 255, 0.8) !important; /* Garante que o texto seja branco semi-transparente */
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    padding: 0.75rem 1rem;
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+    border-radius: 0.25rem;
+}
+
+.category-bar .nav-link:hover,
+.category-bar .nav-link:focus {
+    color: #ffffff !important; /* Texto branco sólido no hover */
+    background-color: rgba(0, 0, 0, 0.1); /* Fundo sutilmente mais escuro */
+}
+/* --- Estilos para a Barra de Categorias Branca --- */
+.category-bar .nav-link {
+    color: #343a40 !important; /* Texto escuro (quase preto) */
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    padding: 0.75rem 1rem;
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+    border-radius: 0.25rem;
+}
+
+.category-bar .nav-link:hover,
+.category-bar .nav-link:focus {
+    color: var(--primary-green) !important; /* Texto fica verde no hover */
+    background-color: rgba(0, 0, 0, 0.05); /* Fundo sutilmente mais cinza */
+}
