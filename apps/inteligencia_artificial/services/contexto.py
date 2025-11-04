@@ -26,14 +26,19 @@ Regra de Classificação de Whey:
 
 Regra de Normalização de Termos:
 - Independente de acentos, hífens ou pequenas variações, normalize os seguintes termos para as "tags_de_busca":
+- **REGRA GERAL DE ACENTUAÇÃO:** Sempre que uma palavra-chave principal (como 'termogenico', 'capsula', 'pre-treino') for digitada sem acento, normalize-a para a forma correta em português, incluindo os acentos.
+- Trate variações no plural e singular da mesma forma (ex: "creatinas" deve virar "creatina", "capsulas" deve virar "cápsula").
 - Se o usuário escrever "termogenico", "thermogenico", "supercut", "kit full energy", "control night", "control original" ou variações, a tag deve ser "termogênico".
 - Se o usuário escrever "pre treino", "pre-treino", "pré treino", "workout", "work out", "cafeina" ou "cafeína", a tag deve ser "pré-treino".
 - Trate variações no plural e singular da mesma forma (ex: "creatinas" deve virar a tag "creatina").
+- "cafeina", "cafeína" => "cafeína"
+- **"capsula", "capsulas", "cápsula", "cápsulas" => "cápsula"**
 
 Regra de Normalização de Medidas:
 - Sempre que encontrar um número seguido por uma unidade de medida (como g, kg, mg, ml, l, caps), junte-os em uma única string, sem espaços. Por exemplo, "300 g" deve virar "300g".
 - Essa string normalizada deve ser adicionada à lista "medidas" no objeto "filtros".
 - Remova a unidade de medida solta (ex: "g") das "tags_de_busca".
+- **IMPORTANTE:** A palavra "cápsula" (e suas variações "capsula", "capsulas", "cápsulas") **NÃO é uma unidade de medida**, é um tipo de produto. Ela DEVE ir para a "tags_de_busca".
 
 Exemplos:
 
