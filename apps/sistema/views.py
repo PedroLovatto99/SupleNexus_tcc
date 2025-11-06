@@ -18,6 +18,8 @@ from django.db.models import Q
 import re
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 
+from functools import reduce
+import operator
 
 MARCAS_APROVADAS_ANVISA = [
     'darklab', 'maxtitanium', 'probiótica', 'integralmedica', 'growth', 'dux', 'soldiers', 'blackskull', 'nutrify' 
@@ -116,6 +118,11 @@ def classify_whey_type(title):
 def pagina_resultado(request): 
     query_original = request.GET.get('q', '').strip()
     sort_order = request.GET.get('sort', 'price_asc')
+    
+    # --- NOVOS FILTROS LIDOS DA URL ---
+    whey_tipo = request.GET.get('whey_tipo', '')
+    creapure_only = request.GET.get('creapure_only', '')
+    
     paginate_by = 9
     
     contexto = {"query": query_original, "dados": []}
@@ -155,13 +162,9 @@ def pagina_resultado(request):
         for medida in medidas:
             match = re.match(r'(\d+)([a-zA-Z]+)', medida)
             if match:
-                numero = match.group(1)
-                unidade = match.group(2)
+                numero = match.group(1); unidade = match.group(2)
                 medida_com_espaco = f"{numero} {unidade}"
-                
-                resultados_qs = resultados_qs.filter(
-                    Q(title__icontains=medida) | Q(title__icontains=medida_com_espaco)
-                )
+                resultados_qs = resultados_qs.filter(Q(title__icontains=medida) | Q(title__icontains=medida_com_espaco))
             else:
                 resultados_qs = resultados_qs.filter(title__icontains=medida)
 
@@ -169,26 +172,58 @@ def pagina_resultado(request):
         resultados_qs = resultados_qs.filter(site__scraper_key__in=MARCAS_APROVADAS_ANVISA)
 
     
+    # 1. Filtro de Creapure
+    if creapure_only == 'on':
+        resultados_qs = resultados_qs.filter(title__icontains='creapure')
+
+    # 2. Filtro de Tipo de Whey (replicando a lógica do classify_whey_type com Q objects)
+    if whey_tipo:
+        if whey_tipo == 'hipercalorico':
+            hipercaloricos_q = Q(title__icontains='whey pro 1kg') | Q(title__icontains='whey one refil 900g')
+            resultados_qs = resultados_qs.filter(hipercaloricos_q)
+        
+        elif whey_tipo == '3w':
+            blends_3w_q = Q(title__icontains='top whey 3w') | Q(title__icontains='3w whey protein')
+            resultados_qs = resultados_qs.filter(blends_3w_q)
+        
+        elif whey_tipo == 'blend':
+            resultados_qs = resultados_qs.filter(title__icontains='whey blend')
+        
+        elif whey_tipo == 'hidrolisado':
+            resultados_qs = resultados_qs.filter(title__icontains='whey protein hidrolisado')
+        
+        elif whey_tipo == 'isolado':
+            isolado_q = Q(title__icontains='whey protein isolado') | Q(title__icontains='isowhey') | Q(title__icontains='iso whey zero')
+            resultados_qs = resultados_qs.filter(isolado_q)
+        
+        elif whey_tipo == 'concentrado':
+            concentrados = [
+                'dose whey protein concentrado', 'basic whey protein', 'medium whey protein',
+                '(top) whey protein concentrado', 'whey e egg', '100% whey',
+                'whey protein dr. peanut', 'whey protein concentrado', 'my whey'
+            ]
+            # Cria uma lista de Q objects e os une com o operador OR
+            concentrados_q = reduce(operator.or_, [Q(title__icontains=name) for name in concentrados])
+            resultados_qs = resultados_qs.filter(concentrados_q)
+
+    
     if sort_order == 'price_desc':
         ordered_qs = resultados_qs.order_by('-price').distinct()
     else:
         ordered_qs = resultados_qs.order_by('price').distinct()
     
-    pagina = Paginator(ordered_qs, paginate_by) 
-    
+    paginator = Paginator(ordered_qs, paginate_by) 
     page_number = request.GET.get('page', 1)
     
     try:
-        lista_page = pagina.page(page_number)
+        lista_page = paginator.page(page_number)
     except PageNotAnInteger:
-        lista_page = pagina.page(1)
+        lista_page = paginator.page(1)
     except EmptyPage:
-        lista_page = pagina.page(pagina.num_pages)
+        lista_page = paginator.page(paginator.num_pages)
 
     dados_formatados = []
     
-    # 2. Corrigido: Iterar sobre o objeto 'lista_page', que contém
-    #    apenas os itens da página atual.
     for produto in lista_page: 
         marca_aprovada = produto.site.scraper_key in MARCAS_APROVADAS_ANVISA
         whey_type = classify_whey_type(produto.title) 
@@ -204,10 +239,9 @@ def pagina_resultado(request):
             'whey_type': whey_type
         })
 
-    # 'lista_page' contém todas as informações de paginação (ex: .has_next, .next_page_number)
+    # Passa o 'lista_page' (objeto Paginator) para o template
     contexto['lista_page'] = lista_page 
-    
-    # 'dados' agora contém APENAS os produtos formatados da página atual
+    # Passa os dados formatados da página atual
     contexto["dados"] = dados_formatados 
     
     return render(request, "resultados.html", contexto)

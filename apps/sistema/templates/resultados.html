@@ -25,12 +25,35 @@
                 <h1 class="display-5 text-dark fw-light">Todos os Produtos</h1>
             {% endif %}
         </div>
-        <div class="col-md-4 mt-3 mt-md-0">
-            <form method="GET" action="{% url 'pagina_resultados' %}">
+<div class="col-md-4 mt-3 mt-md-0">
+            <form method="GET" action="{% url 'pagina_resultados' %}" id="filter-form">
                 <input type="hidden" name="q" value="{{ query }}">
 
-                <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center gap-2">
+                <div class="d-flex flex-column gap-2 mb-2">
+                    
+                    <select class="form-select rounded-pill border-2" name="whey_tipo" onchange="this.form.submit()">
+                        <option value="" {% if not request.GET.whey_tipo %}selected{% endif %}>Filtrar por tipo de Whey</option>
+                        <option value="concentrado" {% if request.GET.whey_tipo == 'concentrado' %}selected{% endif %}>Concentrado</option>
+                        <option value="isolado" {% if request.GET.whey_tipo == 'isolado' %}selected{% endif %}>Isolado</option>
+                        <option value="hidrolisado" {% if request.GET.whey_tipo == 'hidrolisado' %}selected{% endif %}>Hidrolisado</option>
+                        <option value="blend" {% if request.GET.whey_tipo == 'blend' %}selected{% endif %}>Blend (Mistura)</option>
+                        <option value="3w" {% if request.GET.whey_tipo == '3w' %}selected{% endif %}>3W (Concentrado+Isolado+Hidrolisado)</option>
+                        <option value="hipercalorico" {% if request.GET.whey_tipo == 'hipercalorico' %}selected{% endif %}>Hipercalórico</option>
+                    </select>
 
+                <div class="d-flex align-items-center bg-white rounded-pill border-2 ps-4 pe-2 py-2 align-self-start" style="min-height: 38px;">
+                    
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="creapure_only" name="creapure_only" 
+                            value="on" {% if request.GET.creapure_only == 'on' %}checked{% endif %} onchange="this.form.submit()">
+                    </div>
+
+                    <label class="form-check-label fw-bold flex-grow-1 text-center" for="creapure_only">
+                        Apenas Creatina Creapure®
+                    </label>
+                </div>
+                </div>
+                <div class="d-flex flex-column flex-md-row justify-content-md-end align-items-md-center gap-2">
                     <select class="form-select rounded-pill border-2 w-100" id="sortOrder" name="sort" onchange="this.form.submit()">
                         <option value="price_asc" {% if request.GET.sort == 'price_asc' or not request.GET.sort %}selected{% endif %}>Ordenar por Menor Preço</option>
                         <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Ordenar por Maior Preço</option>
@@ -40,7 +63,6 @@
                         <i class="bi bi-info-circle-fill"></i>
                         <span class="ms-2">Legenda dos Selos</span>
                     </button>
-
                 </div>
             </form>
         </div>
