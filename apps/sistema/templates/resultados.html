@@ -108,15 +108,21 @@
                         <i class="bi bi-pin-angle fs-5"></i>
                     </button>
                     
-                    <button
-                        class="btn btn-light btn-sm alert-button rounded-circle"
-                        data-product-id="{{ dado.id }}"
-                        title="Criar Alerta de Preço"
-                        data-bs-target="{% if user.is_authenticated %}#alertModal{% else %}#loginRequiredModal{% endif %}"
-                        data-bs-toggle="popover"  data-bs-placement="top"
-                        data-bs-content="Faça login ou crie uma conta para ser notificado por e-mail quando o preço deste produto atingir o valor que você definir.">
-                        <i class="bi bi-bell fs-5"></i>
-                    </button>
+                    <span 
+                        data-bs-toggle="popover" 
+                        data-bs-placement="top" 
+                        title="Criar Alerta de Preço" 
+                        data-bs-content="Faça login ou crie uma conta para ser notificado por e-mail quando o preço deste produto atingir o valor que você definir."
+                    >
+                        <button 
+                            class="btn btn-light btn-sm alert-button rounded-circle" 
+                            data-product-id="{{ dado.id }}" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="{% if user.is_authenticated %}#alertModal{% else %}#loginRequiredModal{% endif %}"
+                        >
+                            <i class="bi bi-bell fs-5"></i>
+                        </button>
+                    </span>
                                         
                     </div>
                     
