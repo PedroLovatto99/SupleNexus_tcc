@@ -219,7 +219,7 @@
             }
         });
 
-        // Lógica para o Formulário de Alerta
+        // Lógica para o Formulário de Alerta (Página de Resultados)
         const alertForm = document.getElementById('alert-form');
         const alertModalElement = document.getElementById('alertModal');
         if (alertForm && alertModalElement) {
@@ -241,9 +241,51 @@
             });
         }
 
+        // --- CÓDIGO DE EDIÇÃO DE ALERTA MOVIDO PARA CÁ ---
+        const editModal = document.getElementById('editAlertModal');
+        const editForm = document.getElementById('edit-alert-form');
+        
+        if (editModal) { // Só executa se o modal de edição estiver na página (perfil.html)
+            const productNameEl = document.getElementById('edit-product-name');
+            const alertaIdInput = document.getElementById('edit-alerta-id');
+            const precoDesejadoInput = document.getElementById('edit-preco-desejado');
+
+            editModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const alertaId = button.getAttribute('data-alerta-id');
+                const produtoNome = button.getAttribute('data-produto-nome');
+                const precoAtual = button.getAttribute('data-preco-atual');
+                
+                productNameEl.textContent = produtoNome;
+                alertaIdInput.value = alertaId;
+                precoDesejadoInput.value = precoAtual.replace(',', '.');
+            });
+        }
+
+        if (editForm) { // Só executa se o formulário de edição estiver na página
+            editForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const formData = new FormData(editForm);
+                
+                fetch("{% url 'editar_alerta' %}", {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-CSRFToken': formData.get('csrfmiddlewaretoken') }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) { location.reload(); } // Recarrega a página de perfil
+                    else { alert('Erro: ' + data.message); }
+                })
+                .catch(error => { console.error('Erro na requisição:', error); alert('Ocorreu um erro.'); });
+            });
+        }
+        // --- FIM DO CÓDIGO DE EDIÇÃO ---
+
         updatePinnedView();
         updateAllPinButtons();
     });
     </script>
-</body>
+    
+    </body>
 </html>

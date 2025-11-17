@@ -287,6 +287,30 @@ def perfil(request):
     return render(request, 'perfil.html', contexto)
 
 @login_required
+@require_POST 
+def editar_alerta_view(request):
+    try:
+        alerta_id = request.POST.get('alerta_id')
+        novo_preco = request.POST.get('preco_desejado')
+
+        if not alerta_id or not novo_preco:
+            return JsonResponse({'success': False, 'message': 'Dados incompletos.'}, status=400)
+
+        # Busca o alerta, garantindo que ele pertence ao usuário logado
+        alerta = get_object_or_404(Alerta, id=alerta_id, usuario=request.user)
+        
+        # Atualiza o preço do alerta
+        alerta.preco_alerta = novo_preco
+        alerta.save()
+        
+        return JsonResponse({'success': True, 'message': 'Alerta atualizado com sucesso!'})
+
+    except Alerta.DoesNotExist:
+        return JsonResponse({'success': False, 'message': 'Alerta não encontrado.'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+@login_required
 def excluir_alerta(request, alerta_id):
 
     alerta = get_object_or_404(Alerta, id=alerta_id, usuario=request.user)

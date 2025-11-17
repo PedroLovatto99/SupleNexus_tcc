@@ -3,22 +3,23 @@
 
 {% block content %}
 <div class="container my-5">
-    <button onclick="history.back()" class="btn btn-sm ms-2 legend-trigger-btn mb-3">
-        <i class="bi bi-arrow-left"></i> Voltar
-    </button>
-
     <div class="row">
         <div class="col-lg-10 mx-auto">
+
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                <h1 class="display-5 text-dark fw-bold">Meus Alertas de Preço</h1>
+            </div>
+
             {% if alertas %}
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col" style="width: 15%;">Produto</th>
-                                <th scope="col" style="width: 45%;">Nome</th>
+                                <th scope="col" style="width: 40%;">Nome</th>
                                 <th scope="col" class="text-center">Preço Atual</th>
                                 <th scope="col" class="text-center">Preço Desejado</th>
-                                <th scope="col" class="text-center">Ação</th>
+                                <th scope="col" class="text-center">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -39,7 +40,19 @@
                                     R$ {{ alerta.preco_alerta|floatformat:2 }}
                                 </td>
                                 <td class="text-center">
-                                    <form action="{% url 'excluir_alerta' alerta.id %}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir este alerta?');">
+                                    <button 
+                                        type="button" 
+                                        class="btn btn-sm btn-outline-primary me-2 edit-alert-btn"
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#editAlertModal"
+                                        data-alerta-id="{{ alerta.id }}"
+                                        data-produto-nome="{{ alerta.produto_alerta.title }}"
+                                        data-preco-atual="{{ alerta.preco_alerta|floatformat:2 }}"
+                                    >
+                                        <i class="bi bi-pencil"></i> Editar
+                                    </button>
+
+                                    <form action="{% url 'excluir_alerta' alerta.id %}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir este alerta?');" style="display: inline;">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-sm btn-outline-danger">
                                             <i class="bi bi-trash"></i> Excluir
@@ -57,7 +70,31 @@
                     <p class="lead text-muted mt-3">Clique no ícone de sino <i class="bi bi-bell"></i> nos produtos para ser notificado quando o preço baixar!</p>
                 </div>
             {% endif %}
+        </div>
+    </div>
+</div>
 
+<div class="modal fade" id="editAlertModal" tabindex="-1" aria-labelledby="editAlertModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editAlertModalLabel">Editar Alerta de Preço</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Alterar o preço desejado para o produto <strong id="edit-product-name"></strong>.</p>
+                <form id="edit-alert-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="alerta_id" id="edit-alerta-id">
+                    
+                    <div class="input-group mb-3">
+                        <span class="input-group-text">R$</span>
+                        <input type="number" name="preco_desejado" id="edit-preco-desejado" class="form-control" placeholder="Digite o novo preço" step="0.01" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">Salvar Alterações</button>
+                </form>
+            </div>
         </div>
     </div>
 </div>
