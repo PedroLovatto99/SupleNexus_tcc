@@ -239,13 +239,18 @@ def pagina_resultado(request):
             'whey_type': whey_type
         })
 
-    # Passa o 'lista_page' (objeto Paginator) para o template
-    contexto['lista_page'] = lista_page 
-    # Passa os dados formatados da página atual
-    contexto["dados"] = dados_formatados 
+    alertas_ids = []
+    if request.user.is_authenticated:
+        alertas_ids = Alerta.objects.filter(usuario=request.user).values_list('produto_alerta_id', flat=True)
+        alertas_ids = list(alertas_ids)
+
+    contexto['lista_page'] = lista_page
+    contexto["dados"] = dados_formatados
+    
+    # Adiciona a lista de alertas ao contexto
+    contexto["alertas_ids"] = alertas_ids 
     
     return render(request, "resultados.html", contexto)
-
 def faq_view(request):
     perguntas_faq = Faq.objects.all()
     return render(request, "faq.html", {'dados': perguntas_faq})
