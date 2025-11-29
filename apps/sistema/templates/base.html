@@ -219,14 +219,17 @@
             }
         });
 
-        // Lógica para o Formulário de Alerta (Página de Resultados)
+        // Lógica para o Formulário de Alerta (Página de Resultados) - ATUALIZADA
         const alertForm = document.getElementById('alert-form');
         const alertModalElement = document.getElementById('alertModal');
+        
         if (alertForm && alertModalElement) {
             const alertModal = new bootstrap.Modal(alertModalElement); 
+            
             alertForm.addEventListener('submit', function(event) {
                 event.preventDefault(); 
                 const formData = new FormData(alertForm);
+                
                 fetch("{% url 'criar_alerta' %}", {
                     method: 'POST',
                     body: formData,
@@ -234,10 +237,32 @@
                 })
                 .then(response => response.json())
                 .then(data => {
-                    if (data.success) { alert(data.message); alertModal.hide(); } 
-                    else { alert('Erro: ' + data.message); }
+                    if (data.success) { 
+                        alert(data.message); 
+                        alertModal.hide(); 
+                        
+                        // ATUALIZAÇÃO VISUAL IMEDIATA
+                        const productId = formData.get('product_id');
+                        const btn = document.querySelector(`button.alert-button[data-product-id="${productId}"]`);
+                        
+                        if (btn) {
+                            btn.classList.remove('btn-light');
+                            btn.classList.add('btn-success');
+                            btn.innerHTML = '<i class="bi bi-bell-fill fs-5"></i>';
+                            btn.disabled = true;
+                            btn.title = "Você já tem um alerta para este produto";
+                            btn.removeAttribute('data-bs-toggle');
+                            btn.removeAttribute('data-bs-target');
+                        }
+                    } 
+                    else { 
+                        alert('Erro: ' + data.message); 
+                    }
                 })
-                .catch(error => { console.error('Erro na requisição:', error); alert('Ocorreu um erro. Tente novamente.'); });
+                .catch(error => { 
+                    console.error('Erro na requisição:', error); 
+                    alert('Ocorreu um erro. Tente novamente.'); 
+                });
             });
         }
 
@@ -245,7 +270,7 @@
         const editModal = document.getElementById('editAlertModal');
         const editForm = document.getElementById('edit-alert-form');
         
-        if (editModal) { // Só executa se o modal de edição estiver na página (perfil.html)
+        if (editModal) { 
             const productNameEl = document.getElementById('edit-product-name');
             const alertaIdInput = document.getElementById('edit-alerta-id');
             const precoDesejadoInput = document.getElementById('edit-preco-desejado');
@@ -262,7 +287,7 @@
             });
         }
 
-        if (editForm) { // Só executa se o formulário de edição estiver na página
+        if (editForm) { 
             editForm.addEventListener('submit', function(event) {
                 event.preventDefault();
                 const formData = new FormData(editForm);
@@ -274,13 +299,12 @@
                 })
                 .then(response => response.json())
                 .then(data => {
-                    if (data.success) { location.reload(); } // Recarrega a página de perfil
+                    if (data.success) { location.reload(); } 
                     else { alert('Erro: ' + data.message); }
                 })
                 .catch(error => { console.error('Erro na requisição:', error); alert('Ocorreu um erro.'); });
             });
         }
-        // --- FIM DO CÓDIGO DE EDIÇÃO ---
 
         updatePinnedView();
         updateAllPinButtons();
