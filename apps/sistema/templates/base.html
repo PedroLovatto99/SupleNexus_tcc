@@ -60,10 +60,10 @@
                             </li>
                         {% else %}
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'login' %}">Login</a>
+                                <a class="nav-link" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Login</a>
                             </li>
                             <li class="nav-item ms-2">
-                                <a class="btn btn-theme rounded-pill px-3" href="{% url 'criar_usuario' %}">Criar Conta</a>
+                                <a class="btn btn-theme rounded-pill px-3" href="{% url 'criar_usuario' %}?next={{ request.get_full_path|urlencode }}">Criar Conta</a>
                             </li>
                         {% endif %}
                     </ul>

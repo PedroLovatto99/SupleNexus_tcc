@@ -275,6 +275,23 @@ class criarConta(CreateView):
     template_name = 'criar_conta.html'
     success_url = reverse_lazy('pagina_inicial')
 
+    # Adicione este método para enviar a variável ao template com segurança
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Pega o 'next' do POST ou do GET, ou usa vazio se não existir
+        context['next_url'] = self.request.POST.get('next') or self.request.GET.get('next') or ''
+        return context
+
+    def get_success_url(self):
+        next_url = self.request.POST.get('next') or self.request.GET.get('next')
+        if next_url:
+            return next_url
+        return super().get_success_url()
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        login(self.request, self.object)
+        return response
 
 @login_required
 def perfil(request):

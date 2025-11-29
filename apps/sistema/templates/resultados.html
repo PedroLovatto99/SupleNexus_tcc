@@ -298,7 +298,7 @@
                 <p class="lead">Crie e gerencie alertas de preço e receba recomendações personalizadas!</p>
                 <p>Para usar esta funcionalidade, você precisa estar conectado.</p>
                 <div class="d-grid gap-2 mt-4">
-                    <a href="{% url 'criar_usuario' %}" class="btn btn-success btn-lg">Criar Conta</a>
+                    <a href="{% url 'criar_usuario' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-success btn-lg">Criar Conta</a>
                     <a href="{% url 'login' %}" class="btn btn-outline-secondary">Já tenho conta (Fazer Login)</a>
                 </div>
             </div>

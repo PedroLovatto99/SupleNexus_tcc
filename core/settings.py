@@ -91,45 +91,40 @@ DATABASES = {
 
 
 CELERY_BEAT_SCHEDULE = {
-    # 'processo_max': {
-    #     'task': 'apps.sistema.tasks.rodar_processo_max',
-    #     'schedule': crontab(hour=14, minute=8),
-    # },
+    'processo_max': {
+        'task': 'apps.sistema.tasks.rodar_processo_max',
+        'schedule': crontab(hour=00, minute=26),
+    },
 
     'processo_growth': {
         'task': 'apps.sistema.tasks.rodar_processo_growth',
-        'schedule': crontab(hour=15, minute=15),
+        'schedule': crontab(hour=00, minute=29),
     },
 
-    # 'processo_darklab': {
-    #     'task': 'apps.sistema.tasks.rodar_processo_darklab',
-    #     'schedule': crontab(hour=14, minute=16),
-    # },
+    'processo_darklab': {
+        'task': 'apps.sistema.tasks.rodar_processo_darklab',
+        'schedule': crontab(hour=00, minute=32),
+    },
 
-    # 'processo_integralmedica': {
-    #     'task': 'apps.sistema.tasks.rodar_processo_integralmedica',
-    #     'schedule': crontab(hour=14, minute=20),
-    # },
+    'processo_integralmedica': {
+        'task': 'apps.sistema.tasks.rodar_processo_integralmedica',
+        'schedule': crontab(hour=00, minute=35),
+    },
 
-    # 'processo_dux': {
-    #     'task': 'apps.sistema.tasks.rodar_processo_dux',
-    #     'schedule': crontab(hour=14, minute=24),
-    # },
+    'processo_dux': {
+        'task': 'apps.sistema.tasks.rodar_processo_dux',
+        'schedule': crontab(hour=00, minute=38),
+    },
 
-    # 'processo_blackskull': {
-    # 'task': 'apps.sistema.tasks.rodar_processo_blackskull',
-    # 'schedule': crontab(hour=14, minute=28),
-    # },
+    'processo_blackskull': {
+    'task': 'apps.sistema.tasks.rodar_processo_blackskull',
+    'schedule': crontab(hour=00, minute=41),
+    },
 
-    # 'processo_nutrify': {
-    # 'task': 'apps.sistema.tasks.rodar_processo_nutrify',
-    # 'schedule': crontab(hour=14, minute=32),
-    # },
-
-    # 'processo_soldiers': {
-    # 'task': 'apps.sistema.tasks.rodar_processo_soldiers',
-    # 'schedule': crontab(hour=14, minute=36),
-    # },
+    'processo_soldiers': {
+    'task': 'apps.sistema.tasks.rodar_processo_soldiers',
+    'schedule': crontab(hour=0, minute=44),
+    },
 
 }
 

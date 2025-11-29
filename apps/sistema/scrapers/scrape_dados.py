@@ -1,4 +1,3 @@
-import requests
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright, TimeoutError
 import time
@@ -39,15 +38,13 @@ def playwright_soup_scraping(url, selectors):
                         preco_final = None
                         if preco_tag:
                             texto_completo_preco = preco_tag.text.strip()
-                            # Usa regex para encontrar o padrão 'R$ XX,XX' no texto
                             match = re.search(r'R\$\s*([\d\.,]+)', texto_completo_preco)
                             if match:
-                                # Pega apenas a parte do número (ex: "64,90")
                                 preco_final = match.group(1)
 
                         imagem_url = image_tag['src'] if image_tag and image_tag.has_attr('src') else None
                         link_relativo = link_tag['href'] if link_tag and link_tag.has_attr('href') else "Link não encontrado"
-                        link_completo = urljoin(url, link_relativo)  # Concatena a URL base com o link relativo
+                        link_completo = urljoin(url, link_relativo)
 
                         all_products.append({
                             "name": nome_tag.text.strip(),
