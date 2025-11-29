@@ -129,6 +129,12 @@ def pagina_resultado(request):
     
     if not query_original:
         return render(request, "resultados.html", contexto)
+    
+    if request.user.is_authenticated:
+        HistoricoBusca.objects.create(
+            usuario=request.user, 
+            termo_busca=query_original
+        )
 
     # --- ETAPA 1: PRÉ-PROCESSAMENTO COM IA ---
     dados_ia = analyze_user_query(query_original)
