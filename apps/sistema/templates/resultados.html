@@ -97,33 +97,55 @@
                         </div>
                         {% endif %}
                     </div>
+                    
                     <div class="position-absolute top-0 end-0 m-2 d-flex flex-column gap-2" style="z-index: 10;">
 
-                    <button class="btn btn-light btn-sm pin-button rounded-circle" 
-                            data-product-id="{{ dado.id }}" 
-                            title="Fixar Produto" 
-                            data-bs-toggle="popover" 
-                            data-bs-placement="top" 
-                            data-bs-content="Adiciona este produto à barra de comparação no topo da página (máximo 3).">
-                        <i class="bi bi-pin-angle fs-5"></i>
-                    </button>
-                    
-                    <span 
-                        data-bs-toggle="popover" 
-                        data-bs-placement="top" 
-                        title="Criar Alerta de Preço" 
-                        data-bs-content="Faça login ou crie uma conta para ser notificado por e-mail quando o preço deste produto atingir o valor que você definir."
-                    >
-                        <button 
-                            class="btn btn-light btn-sm alert-button rounded-circle" 
-                            data-product-id="{{ dado.id }}" 
-                            data-bs-toggle="modal" 
-                            data-bs-target="{% if user.is_authenticated %}#alertModal{% else %}#loginRequiredModal{% endif %}"
-                        >
-                            <i class="bi bi-bell fs-5"></i>
+                        <button class="btn btn-light btn-sm pin-button rounded-circle" 
+                                data-product-id="{{ dado.id }}" 
+                                title="Fixar Produto" 
+                                data-bs-toggle="popover" 
+                                data-bs-placement="top" 
+                                data-bs-content="Adiciona este produto à barra de comparação no topo da página (máximo 3).">
+                            <i class="bi bi-pin-angle fs-5"></i>
                         </button>
-                    </span>
-                                        
+                        
+                        {% if user.is_authenticated %}
+                            {% if dado.id in alertas_ids %}
+                                <button 
+                                    class="btn btn-success btn-sm alert-button rounded-circle" 
+                                    title="Você já tem um alerta para este produto"
+                                    disabled
+                                >
+                                    <i class="bi bi-bell-fill fs-5"></i>
+                                </button>
+                            {% else %}
+                                <button 
+                                    class="btn btn-light btn-sm alert-button rounded-circle" 
+                                    data-product-id="{{ dado.id }}" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#alertModal"
+                                    title="Criar Alerta de Preço"
+                                >
+                                    <i class="bi bi-bell fs-5"></i>
+                                </button>
+                            {% endif %}
+                        {% else %}
+                            <span 
+                                data-bs-toggle="popover" 
+                                data-bs-placement="top" 
+                                title="Criar Alerta de Preço" 
+                                data-bs-content="Faça login ou crie uma conta para ser notificado."
+                            >
+                                <button 
+                                    class="btn btn-light btn-sm alert-button rounded-circle" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#loginRequiredModal"
+                                >
+                                    <i class="bi bi-bell fs-5"></i>
+                                </button>
+                            </span>
+                        {% endif %}
+                        
                     </div>
                     
                     <a {% if dado.link %}href="{{ dado.link }}" target="_blank"{% endif %} class="product-image-link d-inline-block">
